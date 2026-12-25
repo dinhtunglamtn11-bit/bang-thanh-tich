@@ -114,11 +114,11 @@ Cú pháp chung cũ (`Câu 1:`, `@bài:`...) vẫn còn ở nút "🧰 Cú pháp
 
 ## Chiếm Ô Chiến Thuật
 
-Bàn 6×6, 2 bạn, chơi đủ 3 hiệp (mỗi hiệp tối đa 4 phút). Chọn ô, trả lời đúng thì đặt quân; nối 4 quân liền nhau là thắng hiệp. Mỗi bạn chọn kín 4 trong 8 lá chức năng, mỗi lá dùng một lần cả trận.
+Bàn 6×6, 2 bạn, chơi đủ 3 hiệp (mỗi hiệp tối đa 4 phút, mỗi bạn 10 lượt đặt quân, tự nhập từ 3 đến 30; dùng lá không tốn lượt đặt). Tính điểm: mỗi câu đúng 1 điểm, thắng hiệp +3 điểm, ai nhiều điểm hơn thắng trận. Chọn ô, trả lời đúng thì đặt quân; nối 4 quân liền nhau là thắng hiệp. Mỗi bạn chọn kín 4 trong 13 lá chức năng; trong một hiệp mỗi lá chỉ dùng 1 lần, cả trận 2 lần (Tịch thu 3 lần). Trước mỗi hiệp, mỗi bạn chọn 1 trong 2 kiểu quân cờ theo cảnh của hiệp. Trước hiệp 2 đổi được 1 lá; trước hiệp 3 đổi 2 lá hoặc hồi 1 lượt cho 2 lá đã hết lượt. Chạm lá rồi bấm "Kích hoạt" mới dùng; lá có đặt quân thì đặt quân trước, hiệu ứng sau. Số giây chọn ô và trả lời tự nhập trong hộp bắt đầu; "Cách ngồi chơi → Chơi theo lượt" để chuyền máy, chữ không xoay.
 
-- `js/tactics_rules.js`: luật, không dính giao diện. Đổi thời gian, số hiệp, bẫy sống mấy lượt ở `RULE` đầu file.
-- `js/tactics_art.js`: toàn bộ hình pixel vẽ bằng mã (8 lá, ô cờ, tháp, hố, 3 khung cảnh). Không có file ảnh ngoài.
+- `js/tactics_rules.js`: luật, không dính giao diện. Đổi thời gian, số hiệp, số lần dùng lá ở `RULE` đầu file.
+- `js/tactics_art.js`: toàn bộ hình pixel vẽ bằng mã (13 lá, ô cờ, tháp, hố, 3 khung cảnh). Không có file ảnh ngoài.
 - `js/g_tactics.js`, `css/tactics.css`: giao diện và hiệu ứng.
 - Soạn câu riêng ở **Game → Soạn câu hỏi → Chiếm Ô Chiến Thuật** (mức VỪA = câu thường, KHÓ = câu khó). Chưa soạn thì lấy từ kho từ vựng.
 
-**Bài úp đánh số:** trong hộp bắt đầu của Chiếm Ô Chiến Thuật, chọn "Cách giữ bài → Bài úp đánh số". Lá nằm úp mang số 1–4, mỗi bạn tự nhớ số nào là lá gì.
+**Bài úp đánh số:** trong hộp bắt đầu của Chiếm Ô Chiến Thuật, chọn "Cách giữ bài → Bài úp đánh số". Lá nằm úp mang số 1–4, mỗi bạn tự nhớ số nào là lá gì, có 1–3 lần xem lại cả 4 lá trong 10 giây.

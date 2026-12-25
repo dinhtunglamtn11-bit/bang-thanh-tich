@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-26 · câu nghe bấm mới phát';
+NS.BUILD = '2026-12-26 · tự nhập số lượt đặt';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {
@@ -416,6 +416,15 @@ NS.timer = function (ms, onTick, onEnd) {
   return { stop, get left() { return left; }, add(x) { left += x; } };
 };
 
+/* toàn màn hình (ẩn thanh địa chỉ, thanh hệ thống). Máy không hỗ trợ thì không hiện nút */
+NS.fullscreen = {
+  ok: () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen),
+  on: () => !!(document.fullscreenElement || document.webkitFullscreenElement),
+  enter() { const e = document.documentElement, p = (e.requestFullscreen || e.webkitRequestFullscreen).call(e); if (p && p.catch) p.catch(() => {}); },
+  exit() { if (!this.on()) return; const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); },
+  toggle() { if (this.on()) this.exit(); else this.enter(); }
+};
+
 NS.shell = function (root, o) {
   if (NS.curShell) NS.curShell.destroy();
   root.innerHTML = '';
@@ -432,8 +441,9 @@ NS.shell = function (root, o) {
   const t0 = tbox(0), t1 = tbox(1), tb = [t0, t1];
   const info = h('div', { class: 'ginfo' }), title = h('div', { class: 'gtitle' }, o.title || '');
   const pauseBtn = h('button', { class: 'small', type: 'button' }, '⏸'), backBtn = h('button', { class: 'small', type: 'button', title: 'Quay lại' }, '◀');
+  const fsBtn = o.fullscreen && NS.fullscreen.ok() ? h('button', { class: 'small', type: 'button', title: 'Toàn màn hình', 'aria-label': 'Toàn màn hình', onclick: () => NS.fullscreen.toggle() }, '⛶') : null;
   const area = h('div', { class: 'garea' }), ov = h('div', { class: 'govl' });
-  const el = h('div', { class: 'gshell' }, h('div', { class: 'gbar' }, t0.el, h('div', { class: 'gmid' }, title, info, h('div', { class: 'gmbtns' }, backBtn, pauseBtn)), t1.el), area, ov);
+  const el = h('div', { class: 'gshell' }, h('div', { class: 'gbar' }, t0.el, h('div', { class: 'gmid' }, title, info, h('div', { class: 'gmbtns' }, backBtn, pauseBtn, fsBtn)), t1.el), area, ov);
   root.append(el);
   sh.el = el; sh.area = area;
   sh.setScore = (i, v) => { sh.scores[i] = v; tb[i].pts.textContent = v; sh.tags[i].forEach(e => { e.textContent = v; }); tb[i].pts.classList.remove('bump'); void tb[i].pts.offsetWidth; tb[i].pts.classList.add('bump'); };
@@ -480,7 +490,8 @@ NS.shell = function (root, o) {
     const tb = r.tie && sc[0] === sc[1] && r.tie[0] !== r.tie[1] ? (r.tie[0] > r.tie[1] ? 0 : 1) : -1;
     if (sc[0] === sc[1] && tb < 0) head = '🤝 HÒA!'; else { const w = tb >= 0 ? tb : (sc[0] > sc[1] ? 0 : 1); head = '🏆 ' + (names[w] || NS.TEAM_TAG[w]).toUpperCase() + ' THẮNG!'; cls = 't' + w; }
     NS.sfx('win'); NS.music.stop(); setTimeout(() => { if (!sh.dead) sh._backFn = () => { sh.destroy(); o.onExit && o.onExit(); }; }, 0);
-    const col = i => h('div', { class: 'rcol t' + i }, h('div', { class: 'rname' }, NS.TEAM_ICON[i] + ' ' + (names[i] || NS.TEAM_TAG[i])), h('div', { class: 'rpts' }, sc[i] + ' điểm'),
+    const col = i => h('div', { class: 'rcol t' + i }, h('div', { class: 'rname' }, NS.TEAM_ICON[i] + ' ' + (names[i] || NS.TEAM_TAG[i])), h('div', { class: 'rpts' }, sc[i] + ' điểm'), r.detail ? h('div', { class: 'rdetail' }, r.detail[i]) : null,
+
       h('div', {}, '✔ ' + st[i].right + '  ✘ ' + st[i].wrong + (st[i].avg ? '  ⏱ ' + st[i].avg.toFixed(1) + 's' : '')));
     const wr = r.wrong || [];
     const addBtn = i => {

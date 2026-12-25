@@ -508,6 +508,56 @@ function drawTrap(open) {
   return s.canvas();
 }
 
+/* ---------- Hình quân cờ theo hiệp 48x48: mỗi hiệp 2 kiểu, thân quân mang màu đội, có ấn mặt trời (Cam) hoặc trăng (Xanh) ---------- */
+const PIECES = [
+  [{ id: 'tower', name: 'Tháp canh' }, { id: 'shroom', name: 'Nấm thần' }],
+  [{ id: 'pyramid', name: 'Kim tự tháp' }, { id: 'cactus', name: 'Xương rồng' }],
+  [{ id: 'snowman', name: 'Người tuyết' }, { id: 'crystal', name: 'Pha lê băng' }]
+];
+const emblem = (s, t, x, y) => { sprite(s, t ? '#0c1c50' : '#5c1c08', a => ell(a, x, y, 3.6, 3.4, t ? '#e8f4ff' : '#ffd85c')); if (t) ell(s, x + 1.6, y - 1, 2.4, 2.4, '#2c68b8'); else s.set(x - 1, y - 1, '#ffffff'); };
+const PIECE = {
+  shroom(s, t, T) {
+    sprite(s, '#241004', a => { poly(a, [[17, 26], [31, 26], [33, 42], [15, 42]], (x, y) => ramp(['#c8a878', '#e8d0a0', '#fff0d0'], 1 - (x - 15) / 22, x, y)); });
+    for (const x of [21, 27]) { rect(s, x, 30, 2, 4, '#241004'); s.set(x, 30, '#ffffff'); } line(s, 22, 37, 27, 37, '#a0583c');
+    sprite(s, '#1c0c10', a => ell(a, 24, 19, 19, 15, (x, y) => (y < 27 ? ramp(T, 1.05 - (x - 8) / 36 - (y - 6) / 40, x, y) : null)));
+    for (const [x, y, r] of [[13, 19, 3], [33, 14, 3.4], [37, 24, 2], [21, 8, 2.4]]) ell(s, x, y, r, r * 0.85, '#fff8e8');
+    emblem(s, t, 24, 19); for (const x of [8, 11, 37, 40]) { line(s, x, 43, x + (x < 24 ? -1 : 1), 39, '#3c7c38'); } s.set(10, 39, '#ffffff'); s.set(39, 38, '#ffd85c');
+  },
+  pyramid(s, t, T) {
+    sprite(s, '#1c0c10', a => { poly(a, [[5, 41], [24, 6], [29, 41]], (x, y) => ((y & 3) === 0 ? T[1] : ramp(T, 0.95 - (x - 5) / 60, x, y))); poly(a, [[29, 41], [24, 6], [43, 38]], (x, y) => ((y & 3) === 0 ? T[0] : ramp(T, 0.42 - (x - 24) / 70, x, y))); });
+    sprite(s, '#3a1808', a => poly(a, [[19, 15], [24, 6], [30, 16]], (x, y) => (x < 26 ? '#fff4b0' : '#e8ac2c')));
+    sprite(s, '#2a1418', a => rect(a, 14, 34, 7, 7, '#2a1418')); emblem(s, t, 19, 26); s.set(36, 10, '#ffffff'); star(s, 38, 11, 3, '#fff4b0');
+  },
+  cactus(s, t, T) {
+    const G = [T[1], T[2], T[3]];
+    sprite(s, '#1c0c10', a => { stroke(a, [24, 36], [24, 22], [24, 11], 6.4, G); stroke(a, [22, 27], [11, 28], [11, 17], 3.6, G); stroke(a, [26, 24], [37, 24], [37, 13], 3.6, G); });
+    for (let y = 12; y < 34; y += 5) { s.set(21, y, T[4]); s.set(27, y + 2, T[4]); } for (const [x, y] of [[11, 20], [37, 17], [11, 25], [37, 22]]) s.set(x, y, T[4]);
+    for (const [x, y] of [[24, 5], [11, 13], [37, 9]]) { sprite(s, '#5c1c38', a => ell(a, x, y, 3, 2.6, '#ff90b8')); s.set(x, y, '#fff4b0'); }
+    sprite(s, '#1c0c10', a => poly(a, [[14, 34], [34, 34], [31, 43], [17, 43]], (x, y) => (y < 36 ? '#f0b878' : ramp(['#7c3428', '#a85030', '#d08048'], 1 - (x - 14) / 22, x, y))));
+    emblem(s, t, 24, 39);
+  },
+  snowman(s, t, T) {
+    const snow = (cx, cy, r) => sprite(s, '#1c2450', a => ell(a, cx, cy, r, r * 0.94, lit(cx, cy, r * 1.3, r * 1.3, ['#9cb4dc', '#d8ecff', '#ffffff'])));
+    for (const d of [-1, 1]) { line(s, 24 + d * 9, 29, 24 + d * 19, 22, '#5c3418'); line(s, 24 + d * 15, 25, 24 + d * 17, 19, '#5c3418'); }
+    snow(24, 33, 11.5); snow(24, 18, 8.5);
+    for (const x of [21, 27]) rect(s, x, 15, 2, 2, '#10142c'); sprite(s, '#7c3408', a => poly(a, [[23, 18], [32, 21], [23, 22]], '#ff9c2c'));
+    sprite(s, '#1c0c10', a => { rect(a, 15, 23, 18, 4, (x, y) => ramp(T, 0.85 - (x - 15) / 34, x, y)); rect(a, 28, 25, 5, 10, (x, y) => (y % 3 ? T[2] : T[4])); });
+    sprite(s, '#1c0c10', a => { rect(a, 17, 4, 14, 7, (x, y) => ramp(T, 0.8 - (x - 17) / 24, x, y)); rect(a, 14, 10, 20, 3, T[1]); });
+    emblem(s, t, 21, 33);
+  },
+  crystal(s, t, T) {
+    const shard = (x, y, w, h) => sprite(s, '#0c1020', a => { poly(a, [[x - w, y - h * 0.25], [x, y - h], [x, y], [x - w * 0.6, y]], (i, j) => ramp([T[2], T[3], T[4]], 1 - (j - y + h) / (h * 1.3), i, j)); poly(a, [[x, y - h], [x + w, y - h * 0.3], [x + w * 0.6, y], [x, y]], (i, j) => ramp([T[0], T[1], T[2]], 1 - (j - y + h) / (h * 1.3), i, j)); });
+    shard(13, 39, 6, 20); shard(35, 39, 6, 24); shard(24, 41, 10, 36);
+    line(s, 21, 11, 17, 19, '#ffffff'); sprite(s, '#1c2450', a => { ell(a, 24, 41, 17, 4, (x, y) => ramp(['#9cb4dc', '#d8ecff', '#ffffff'], 1 - (y - 37) / 9, x, y)); });
+    emblem(s, t, 24, 27); star(s, 9, 12, 3, '#ffffff'); star(s, 40, 8, 3, '#d0fbff');
+  }
+};
+function drawPiece(id, t) {
+  if (id === 'tower' || !PIECE[id]) return drawTower(t);
+  const s = surf(C, C); ell(s, 25, 41, 17, 4.5, (x, y) => (dither(x, y) > -0.25 ? '#141828' : null)); PIECE[id](s, t, TEAM[t].base); return s.canvas();
+}
+const bigger = (c, w, hgt) => { const b = document.createElement('canvas'); b.width = w; b.height = hgt; const g = b.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, w, hgt); return b.toDataURL(); };
+
 /* ---------- Khung cảnh nền từng hiệp 384x240 ---------- */
 const SW = 384, SH = 240;
 function castle(s, x, y, k, pal, roof, flagPal) {
@@ -568,6 +618,58 @@ function drawCup(t) {
   return s;
 }
 
+/* bốn lá thêm: Gợi ý, Hoán đổi, Gia cố, Khóa bài */
+const burstBg = (s, pal, ray, glow, seed) => { sky(s, pal, 140); rays(s, 64, 78, 16, 20, 110, ray, 0.55); halo(s, 64, 78, 28, 54, glow); stars(s, 70, 130, seed, ray); };
+DRAW.swap = s => {
+  burstBg(s, ['#140c30', '#2c1c54', '#4c2c70', '#7c4c8c', '#c07898'], '#e0b0ff', '#a878e0', 12);
+  for (const [x, y, pal, roof] of [[36, 100, ['#8c5a40', '#b8805a', '#dca878', '#f8d0a0'], TEAM[0].base], [92, 100, ['#54607c', '#7484a4', '#98a8c8', '#c4d4ec'], TEAM[1].base]]) {
+    sprite(s, '#1c0c10', t => { rect(t, x - 15, y - 30, 30, 38, brick(pal)); for (let i = 0; i < 30; i += 9) rect(t, x - 16 + i, y - 37, 6, 8, pal[3]); });
+    sprite(s, '#1c0c10', t => poly(t, [[x - 13, y - 36], [x, y - 58], [x + 13, y - 36]], (i, j) => ramp(roof, 0.9 - (i - x + 13) / 34, i, j)));
+    ell(s, x, y - 6, 5, 7, '#2a1418');
+  }
+  sprite(s, '#3a1808', t => { stroke(t, [34, 34], [64, 4], [92, 30], 4, GOLD); poly(t, [[84, 34], [100, 38], [98, 20]], GOLD[3]); });
+  sprite(s, '#3a1808', t => { stroke(t, [94, 116], [64, 142], [36, 120], 4, GOLD); poly(t, [[44, 116], [28, 112], [30, 130]], GOLD[3]); });
+};
+DRAW.fort = s => {
+  sky(s, ['#0c2444', '#1c4c74', '#3c80a0', '#78b8c0', '#e8e0b0'], 130); stars(s, 40, 60, 13, '#c8e8ff'); halo(s, 64, 70, 40, 64, '#ffe8a0');
+  castle(s, 64, 122, 1.25, ['#586074', '#747c94', '#98a0b8', '#c4ccdc'], BLUE, ['#94182a', '#cc2f35', '#f0584a']);
+  ridge(s, [[0, 124], [40, 120], [90, 122], [128, 126]], ['#b8d870', '#2c6c30', '#468c3c', '#68a84c'], 14, { dark: 12 });
+  sprite(s, '#241004', t => poly(t, [[48, 94], [64, 88], [80, 94], [80, 112], [64, 130], [48, 112]], (x, y) => ramp(GOLD, 1 - (x - 48) / 56 - (y - 88) / 90, x, y)));
+  sprite(s, '#5c3408', t => poly(t, [[54, 99], [64, 95], [74, 99], [74, 111], [64, 122], [54, 111]], (x, y) => ramp(BLUE, 1 - (y - 95) / 34, x, y)));
+  star(s, 64, 106, 5, '#fff4b0'); star(s, 20, 90, 3, '#ffffff'); star(s, 108, 30, 4, '#fff4b0');
+};
+DRAW.seal = s => {
+  burstBg(s, ['#10141c', '#202838', '#384458', '#586478', '#8c94a8'], '#c0d0e4', '#8c9cb8', 14);
+  for (const a of [0.55, -0.55, Math.PI + 0.55, Math.PI - 0.55]) for (let i = 2; i < 10; i++) { const x = 64 + Math.cos(a) * i * 8, y = 82 + Math.sin(a) * i * 8; sprite(s, '#0c1020', t => ell(t, x, y, i % 2 ? 5 : 3, i % 2 ? 3 : 5, lit(x, y, 6, 6, STEEL))); if (i % 2) ell(s, x, y, 2, 1, '#1c2440'); }
+  sprite(s, '#0c1020', t => { for (let a = Math.PI; a <= 6.3; a += 0.05) ell(t, 64 + Math.cos(a) * 17, 72 + Math.sin(a) * 20, 4.5, 4.5, lit(64 + Math.cos(a) * 17, 72 + Math.sin(a) * 20, 6, 6, STEEL)); rect(t, 45, 70, 9, 8, STEEL[2]); rect(t, 74, 70, 9, 8, STEEL[2]); });
+  sprite(s, '#2c1408', t => rect(t, 40, 76, 48, 40, (x, y) => ramp(GOLD, 1 - (x - 40) / 80 - (y - 76) / 70, x, y)));
+  ell(s, 64, 92, 7, 7, '#2a1420'); rect(s, 61, 95, 7, 14, '#2a1420'); for (const x of [45, 82]) for (const y of [81, 110]) ell(s, x, y, 2, 2, '#fff4b0');
+  star(s, 22, 30, 3, '#ffffff'); star(s, 106, 116, 4, '#d0fbff');
+};
+Object.assign(TYPE, {
+  swap: { edge: '#b070e8', plate: ['#5c3494', '#422470', '#24123c'], gam: '#7c4cb4' },
+  fort: { edge: '#70b8e0', plate: ['#2c6484', '#1c465c', '#0c2430'], gam: '#3c84a8' }, seal: { edge: '#a0aac0', plate: ['#4c5468', '#343a4c', '#1c2030'], gam: '#6c748c' }
+});
+Object.assign(NAMES, { swap: ['HOÁN ĐỔI'], fort: ['GIA CỐ'], seal: ['KHÓA BÀI'] });
+
+DRAW.recall = s => {
+  burstBg(s, ['#062c24', '#0c4c3c', '#187458', '#38a878', '#98e0b0'], '#d8ffe8', '#7cf0a0', 11);
+  sprite(s, '#1c0c10', t => { rect(t, 46, 52, 36, 56, (x, y) => ramp(['#1c3c80', '#2c5cac', '#3c74c8', '#6cb0f4'], 1 - (y - 52) / 70, x, y)); rect(t, 50, 56, 28, 48, (x, y) => ramp(['#e8ac2c', '#ffd85c', '#fff4b0'], 1 - (y - 56) / 60, x, y)); });
+  star(s, 64, 80, 9, '#ffffff');
+  for (const [a0, a1, hx, hy, p] of [[3.5, 5.9, 108, 66, [[98, 60], [118, 58], [108, 76]]], [0.36, 2.76, 20, 94, [[10, 102], [30, 100], [20, 84]]]]) { sprite(s, '#0c2c1c', t => { for (let a = a0; a < a1; a += 0.04) ell(t, 64 + Math.cos(a) * 44, 80 + Math.sin(a) * 46, 4, 4, lit(64, 80, 60, 60, ['#38a878', '#7cf0a0', '#d8ffe8'])); poly(t, p, '#d8ffe8'); }); star(s, hx, hy, 2, '#ffffff'); }
+  star(s, 26, 34, 4, '#fff4b0'); star(s, 104, 122, 3, '#fff4b0');
+};
+DRAW.seize = s => {
+  burstBg(s, ['#24081c', '#4c1030', '#7c1c3c', '#b83c48', '#f08858'], '#ffb080', '#e86050', 12);
+  sprite(s, '#1c0c10', t => { poly(t, [[30, 34], [62, 24], [78, 70], [46, 80]], (x, y) => ramp(['#1c3c80', '#2c5cac', '#3c74c8'], 1 - (y - 24) / 66, x, y)); poly(t, [[38, 39], [58, 33], [70, 67], [50, 73]], (x, y) => ramp(['#e8ac2c', '#ffd85c', '#fff4b0'], 1 - (y - 33) / 46, x, y)); });
+  sprite(s, '#2a1420', t => { ell(t, 74, 92, 20, 18, lit(74, 92, 26, 24, SKIN)); for (const [a, b, c] of [[[62, 84], [50, 70], [52, 58]], [[72, 78], [64, 60], [68, 48]], [[82, 80], [80, 62], [84, 52]], [[90, 88], [94, 74], [98, 68]]]) stroke(t, a, b, c, 5.4, SKIN); stroke(t, [62, 100], [48, 98], [44, 88], 6, SKIN); });
+  sprite(s, '#10081c', t => poly(t, [[66, 104], [94, 96], [122, 132], [88, 144]], (x, y) => ramp(['#1c1430', '#2c2050', '#43307c'], 1 - (x - 66) / 70, x, y)));
+  line(s, 68, 108, 94, 100, '#ffd85c'); line(s, 69, 110, 95, 102, '#ffd85c');
+  for (const [x, y] of [[24, 100], [104, 40], [20, 56]]) star(s, x, y, 3, '#fff4b0');
+};
+Object.assign(TYPE, { recall: { edge: '#58d898', plate: ['#1c7c54', '#12563c', '#083224'], gam: '#2c986c' }, seize: { edge: '#e86070', plate: ['#8c1c3c', '#64102c', '#3c0818'], gam: '#a82c4c' } });
+Object.assign(NAMES, { recall: ['HỒI BÀI'], seize: ['TỊCH THU'] });
+
 /* ---------- Kho hình (vẽ một lần rồi giữ) ---------- */
 const memo = {}; const once = (k, f) => memo[k] || (memo[k] = f());
 const A = NS.TACART = {
@@ -578,7 +680,9 @@ const A = NS.TACART = {
   tower: t => once('w' + t, () => drawTower(t)), hole: () => once('h', () => drawHole()), lock: () => once('l', () => drawLock()), trap: open => once('p' + open, () => drawTrap(open)),
   scene: r => once('s' + r, () => { const s = surf(SW, SH); SCENE[r](s); return s.canvas(); }), gateURL: () => once('g', () => { const s = surf(SW, SH); drawGate(s); return s.canvas(2).toDataURL(); }),
   cloud: r => once('c' + r, () => { const s = surf(96, 30); cloud(s, 8, 24, 80, 3 + r, [['#a8c8dc', '#e8f4f8', '#ffffff'], ['#a83c70', '#e87878', '#ffb890'], ['#2c3c80', '#4c60a8', '#7c94d0']][r]); return s.canvas(); }),
-  towerURL: t => once('tu' + t, () => { const c = drawTower(t), b = document.createElement('canvas'); b.width = b.height = 144; const g = b.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, 144, 144); return b.toDataURL(); }),
+  towerURL: t => once('tu' + t, () => bigger(drawTower(t), 144, 144)),
+  PIECES, piece: (id, t) => once('q' + id + t, () => drawPiece(id, t)), pieceURL: (id, t) => once('qu' + id + t, () => bigger(A.piece(id, t), 144, 144)),
+  sceneURL: r => once('su' + r, () => A.scene(r).toDataURL()),
   cupURL: t => once('cu' + t, () => drawCup(t).canvas(3).toDataURL()),
   /* biểu tượng nhỏ của lá: cắt phần giữa tranh */
   icon: id => once('i' + id, () => { const s = surf(W, H); DRAW[id](s); const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); g.drawImage(s.canvas(), 16, 26, 96, 96, 0, 0, 96, 96); return c; })

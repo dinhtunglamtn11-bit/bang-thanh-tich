@@ -331,3 +331,4 @@ button.big{font-size:30px;padding:10px 28px;min-height:64px}
 .ctable.noslot .cslot{display:none}.ctable.noslot .crow{grid-template-columns:44px auto 1fr}.ctable.fit.noslot .crow{grid-template-columns:40px auto 1fr}
 .mctl{display:flex;flex-direction:column;gap:4px;align-items:stretch;margin:8px 0}
 .mctl input[type=range]{width:100%;height:36px}
+.rdetail{font-size:16px;opacity:.85}

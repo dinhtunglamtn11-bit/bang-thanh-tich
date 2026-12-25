@@ -74,13 +74,21 @@ function startDialog(g) {
   g.options.forEach(o => {
     if (o.type === 'select') { const el = select(o.choices, opt[o.key], v => { opt[o.key] = isNaN(+v) ? v : +v; }); sels[o.key] = el; body.append(h('label', {}, o.label), el); }
     else if (o.type === 'toggle') body.append(toggle(o.label, opt[o.key], v => { opt[o.key] = v; }));
+    else if (o.type === 'number') {
+      /* số tự nhập: ra ngoài khoảng thì kéo về giới hạn khi rời ô */
+      const fit = v => Math.min(o.max, Math.max(o.min, Math.round(+v) || o.def));
+      opt[o.key] = fit(opt[o.key]);
+      const inp = h('input', { type: 'number', inputmode: 'numeric', min: o.min, max: o.max, value: opt[o.key] });
+      inp.addEventListener('input', () => { opt[o.key] = fit(inp.value); }); inp.addEventListener('change', () => { inp.value = opt[o.key]; });
+      body.append(h('label', {}, o.label), inp);
+    }
     else if (o.type === 'text') {
       const inp = h('input', { type: 'text', value: opt[o.key] || '', maxlength: 24 }); inp.addEventListener('input', () => { opt[o.key] = inp.value; });
       const pickSug = it => { if (it.set) { Object.keys(it.set).forEach(k => { opt[k] = it.set[k]; if (sels[k]) sels[k].value = String(it.set[k]); }); } else { inp.value = it.text; opt[o.key] = it.text; if (sels.src) { opt.src = 'auto'; sels.src.value = 'auto'; } } };
       body.append(h('label', {}, o.label), inp, o.suggest ? h('div', { class: 'sugg' }, o.suggest.map(s => { const it = typeof s === 'string' ? { text: s } : s; return h('button', { class: 'small' + (it.set ? ' mine' : ''), type: 'button', onclick: () => pickSug(it) }, (it.set ? '✍ ' : '') + it.text); })) : null);
     }
   });
-  const guideBtn = g.guide || g.guideNode ? h('button', { type: 'button', onclick: () => (g.guideNode ? modal('📖 Hướng dẫn — ' + g.name, g.guideNode()) : guideDialog(opt.map)) }, g.guideNode ? '📖 Luật chơi và 8 lá bài' : '📖 Hướng dẫn ký hiệu') : null;
+  const guideBtn = g.guide || g.guideNode ? h('button', { type: 'button', onclick: () => (g.guideNode ? modal('📖 Hướng dẫn — ' + g.name, g.guideNode()) : guideDialog(opt.map)) }, g.guideNode ? '📖 Luật chơi và các lá bài' : '📖 Hướng dẫn ký hiệu') : null;
   const cdef = NS.content && NS.content.defs[g.id], cn = cdef ? NS.content.items(g.id).length : 0;
   const contentBox = cdef && cdef.parse ? h('div', { class: 'gcontent' }, h('div', {}, cn ? '✍ Có ' + cn + ' ' + cdef.unit + ' do bạn soạn cho game này.' : '✍ Chưa có nội dung soạn riêng: game dùng kho từ vựng.'), cn ? toggle('Dùng nội dung soạn riêng', NS.content.on(g.id), v => NS.content.setOn(g.id, v)) : null, h('button', { class: 'small', type: 'button', onclick: () => NS.contentDialog(g.id) }, '📝 Soạn / sửa nội dung cho game này')) : null;
   const m = modal(g.icon + ' ' + g.name, h('div', {}, h('p', {}, g.desc), contentBox, body, h('div', { class: 'rbtns' }, guideBtn, h('button', { class: 'green', type: 'button', onclick: () => { NS.LS.set('pg-opt-' + g.id, opt); m.remove(); launch(g, opt); } }, '▶ BẮT ĐẦU'))));
