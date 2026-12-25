@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-11-13 · đồng bộ v2';
+NS.BUILD = '2026-12-26 · kỳ mới, xác nhận xóa';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {
@@ -254,11 +254,14 @@ NS.checkAnswer = function (q, resp) {
 
 /* ---------- Âm thanh, rung, giọng đọc ---------- */
 let actx = null;
+const audioCtx = () => (actx = actx || new (window.AudioContext || window.webkitAudioContext)());
+NS.audioCtx = audioCtx;
 NS.sfx = function (name) {
   if (!NS.cfg.sound) return;
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    const seqs = { ok: [[660, .08], [880, .12]], bad: [[220, .12], [160, .16]], tick: [[520, .04]], flip: [[400, .05]], win: [[523, .1], [659, .1], [784, .1], [1047, .25]], dice: [[300, .04], [380, .04], [460, .04]], pow: [[300, .08], [600, .08], [900, .12]] };
+    audioCtx();
+    const seqs = { ok: [[660, .08], [880, .12]], bad: [[220, .12], [160, .16]], tick: [[520, .04]], flip: [[400, .05]], win: [[523, .1], [659, .1], [784, .1], [1047, .25]], dice: [[300, .04], [380, .04], [460, .04]], pow: [[300, .08], [600, .08], [900, .12]],
+      place: [[180, .05], [120, .07]], slash: [[1200, .04], [900, .04], [600, .05], [320, .08]], boom: [[140, .07], [90, .1], [60, .14], [45, .2]], clang: [[1500, .05], [1100, .06], [1400, .14]], trap: [[900, .03], [200, .06], [140, .14]] };
     let t = actx.currentTime;
     (seqs[name] || []).forEach(([f, d]) => {
       const o = actx.createOscillator(), g = actx.createGain();
@@ -267,11 +270,17 @@ NS.sfx = function (name) {
     });
   } catch (e) {}
 };
-/* ---------- Nhạc nền: đặt file trong thư mục music/ và ghi tên vào music/list.txt (mỗi dòng "Tên bài | file.mp3" hoặc chỉ "file.mp3") ---------- */
+/* ---------- Nhạc nền: đặt file trong thư mục music/ và ghi tên vào music/list.txt (mỗi dòng "Tên bài | file.mp3" hoặc chỉ "file.mp3").
+   Chưa có file thì game nào khai "synth" sẽ dùng nhạc tự tạo trong music_synth.js ---------- */
+const DUCK = 0.05; /* mức nhạc khi đang làm câu nghe (so với âm lượng đã chỉnh) */
+let speaking = false, holds = 0, fadeTimer = null;
+const ducked = () => speaking || holds > 0;
 NS.music = {
-  list: [], idx: 0, audio: null, loaded: false,
+  list: [], idx: 0, audio: null, loaded: false, synth: false,
   get on() { return LS.get('pg-music', true); }, set on(v) { LS.set('pg-music', !!v); },
-  get vol() { return LS.get('pg-music-vol', 0.5); }, set vol(v) { LS.set('pg-music-vol', v); if (this.audio) this.audio.volume = v; },
+  get vol() { return LS.get('pg-music-vol', 0.5); }, set vol(v) { LS.set('pg-music-vol', +v); this.fade(0.05); },
+  get useSynth() { return this.synth && !this.list.length && !!NS.synth; },
+  level() { return this.vol * (ducked() ? DUCK : 1); },
   async load() {
     if (this.loaded) return; this.loaded = true;
     try {
@@ -279,22 +288,45 @@ NS.music = {
       this.list = (await r.text()).replace(/^﻿/, '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')).map(l => { const p = l.split('|').map(x => x.trim()); return p.length > 1 ? { name: p[0], file: p[1] } : { name: p[0].replace(/\.[^.]+$/, ''), file: p[0] }; });
     } catch (e) {}
   },
+  /* chuyển âm lượng từ từ: nhỏ dần khi nghe, to dần lại khi xong */
+  fade(sec) {
+    const to = this.level();
+    if (NS.synth) NS.synth.setLevel(to, sec);
+    clearInterval(fadeTimer); const a = this.audio; if (!a) return;
+    const from = a.volume, n = Math.max(1, Math.round(sec * 20)); let k = 0;
+    fadeTimer = setInterval(() => { k++; a.volume = Math.min(1, Math.max(0, from + (to - from) * k / n)); if (k >= n) clearInterval(fadeTimer); }, 50);
+  },
   play(next, at) {
-    if (!this.on || !this.list.length) return;
+    if (!this.on) return;
     try {
+      if (this.useSynth) { NS.synth.level = this.level(); NS.synth.start(audioCtx()); return; }
+      if (!this.list.length) return;
       if (this.audio) { this.audio.onended = null; this.audio.pause(); }
       if (typeof at === 'number') this.idx = at; else if (next) this.idx = (this.idx + 1) % this.list.length; else if (!this.audio) this.idx = Math.floor(Math.random() * this.list.length);
       const t = this.list[this.idx], a = new Audio('music/' + encodeURIComponent(t.file).replace(/%2F/g, '/'));
-      a.volume = this.vol; a.onended = () => this.play(true); a.onerror = () => { if (this.list.length > 1) setTimeout(() => this.play(true), 300); };
+      a.volume = this.level(); a.onended = () => this.play(true); a.onerror = () => { if (this.list.length > 1) setTimeout(() => this.play(true), 300); };
       this.audio = a; a.play().catch(() => {});
     } catch (e) {}
   },
-  pause() { try { this.audio && this.audio.pause(); } catch (e) {} },
+  pause() { try { NS.synth && NS.synth.stop(); this.audio && this.audio.pause(); } catch (e) {} },
   resume() { try { if (this.on && this.audio) this.audio.play().catch(() => {}); else this.play(); } catch (e) {} },
-  stop() { try { if (this.audio) { this.audio.onended = null; this.audio.pause(); } } catch (e) {} this.audio = null; },
-  duck(d) { try { if (this.audio) this.audio.volume = d ? this.vol * 0.25 : this.vol; } catch (e) {} },
+  stop() { try { NS.synth && NS.synth.stop(); if (this.audio) { this.audio.onended = null; this.audio.pause(); } } catch (e) {} this.audio = null; },
+  /* duck: máy đang đọc; hold(true/false): đang làm một câu nghe, giữ nhạc nhỏ đến khi xong */
+  duck(d) { speaking = !!d; this.fade(d ? 0.35 : 1.2); },
+  hold(on) { holds = Math.max(0, holds + (on ? 1 : -1)); this.fade(on ? 0.8 : 2); },
+  reset() { speaking = false; holds = 0; },
   toggle() { this.on = !this.on; if (this.on) this.play(); else this.stop(); return this.on; },
-  get title() { return this.list.length && this.audio ? this.list[this.idx].name : ''; }
+  get title() { if (this.useSynth) return NS.synth.playing ? NS.synth.tracks[NS.synth.idx].name : ''; return this.list.length && this.audio ? this.list[this.idx].name : ''; }
+};
+/* công tắc + thanh âm lượng nhạc nền, dùng ở Cài đặt chung và menu tạm dừng */
+NS.musicControls = function () {
+  const M = NS.music;
+  const cb = h('input', { type: 'checkbox' }); cb.checked = M.on;
+  cb.addEventListener('change', () => { M.on = cb.checked; if (!cb.checked) M.stop(); });
+  const num = h('b', {}, Math.round(M.vol * 100) + '%');
+  const vol = h('input', { type: 'range', min: 0, max: 100, step: 5, 'aria-label': 'Âm lượng nhạc nền' }); vol.value = Math.round(M.vol * 100);
+  vol.addEventListener('input', () => { M.vol = vol.value / 100; num.textContent = vol.value + '%'; });
+  return h('div', { class: 'mctl' }, h('label', { class: 'tg' }, cb, ' Bật nhạc nền khi chơi game'), h('label', {}, 'Âm lượng nhạc nền: ', num), vol);
 };
 NS.vibe = ms => { try { if (NS.cfg.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 NS.hasTTS = () => typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
@@ -432,7 +464,8 @@ NS.shell = function (root, o) {
       h('button', { class: 'green', onclick: resume }, '▶ Tiếp tục'), ' ',
       h('button', { onclick: () => { sh.destroy(); o.onRestart && o.onRestart(); } }, '↺ Chơi lại'), ' ',
       h('button', { class: 'red', onclick: () => { sh.destroy(); o.onExit && o.onExit(); } }, '⌂ Về menu'),
-      h('div', { class: 'rbtns' }, mbtn, o.onGuide ? h('button', { class: 'small', type: 'button', onclick: o.onGuide }, '📖 Hướng dẫn ký hiệu') : null)));
+      NS.musicControls ? h('div', { class: 'mctl' }, ...[...NS.musicControls().children].slice(1)) : null,
+      h('div', { class: 'rbtns' }, mbtn, o.onGuide ? h('button', { class: 'small', type: 'button', onclick: o.onGuide }, o.guideLabel || '📖 Hướng dẫn ký hiệu') : null)));
     sh._backFn = resume;
   };
   pauseBtn.addEventListener('click', openPause);
@@ -455,8 +488,8 @@ NS.shell = function (root, o) {
       const b = h('button', { class: 'green small', type: 'button' }, '➕ ' + st[i].right + ' câu vào thành tích của ' + S.students[i].name);
       b.addEventListener('click', () => {
         const s = S.students[i], today = new Date(), ds = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
-        let ses = s.sessions.find(x => x.date === ds); if (!ses) { ses = { date: ds, score: 0, game: 0 }; s.sessions.push(ses); }
-        const used = s.sessions.reduce((a, x) => a + (+x.game || 0), 0) + (+s.game || 0), room = Math.max(0, (+S.game || 0) - used), add = Math.min(room, st[i].right);
+        let ses = s.sessions.find(x => x.date === ds && !x.old); if (!ses) { ses = { date: ds, score: 0, game: 0 }; s.sessions.push(ses); }
+        const used = s.sessions.reduce((a, x) => a + (x.old ? 0 : +x.game || 0), 0) + (+s.game || 0), room = Math.max(0, (+S.game || 0) - used), add = Math.min(room, st[i].right);
         ses.game = (+ses.game || 0) + add; save(); render(); b.disabled = true;
         b.textContent = '✔ Đã ghi +' + add + ' câu game vào buổi ' + ds.slice(8) + '/' + ds.slice(5, 7) + (add < st[i].right ? ' (đã đạt tối đa ' + S.game + ' câu game)' : '');
       });
@@ -467,7 +500,7 @@ NS.shell = function (root, o) {
       h('div', { class: 'rbtns' }, addBtn(0), addBtn(1)),
       h('div', { class: 'rbtns' }, h('button', { class: 'green', onclick: () => { sh.destroy(); o.onRestart && o.onRestart(); } }, '↺ Chơi lại'), h('button', { onclick: () => { sh.destroy(); o.onExit && o.onExit(); } }, '⌂ Về menu'))));
   };
-  NS.curShell = sh; document.body.classList.add('playing'); NS.music.play(); sh._navTok = window.NAV ? NAV.push(() => sh.back(), true) : 0;
+  NS.curShell = sh; document.body.classList.add('playing'); NS.music.reset(); NS.music.synth = !!o.synth; if (NS.synth) NS.synth.rewind(); NS.music.play(); sh._navTok = window.NAV ? NAV.push(() => sh.back(), true) : 0;
   return sh;
 };
 

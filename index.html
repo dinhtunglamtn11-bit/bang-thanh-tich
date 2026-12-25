@@ -6,6 +6,7 @@
 <title>Bảng Thành Tích Pixel</title>
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/tactics.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1a1c2c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -69,6 +70,10 @@ button.red{background:var(--orange)} button.green{background:var(--lime)} button
 .empty{padding:30px;text-align:center}
 .sync{font-size:20px;color:var(--cyan);text-shadow:2px 2px 0 var(--ink)}
 
+.avpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.avpick button{width:52px;height:52px;padding:0;font-size:30px;background:var(--dark)}
+.avpick button.act{background:var(--lime);outline:4px solid var(--white)}
+.ghow .avbtn{font-size:22px;padding:2px 10px;margin:2px}
 /* modal */
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:50}
 .modal.open{display:flex}
@@ -123,7 +128,9 @@ input[type=color]{padding:0;height:40px;width:70px}
 
 <script>
 const KEY='pixel-barchart-v1';
-const AVATARS=['🐱','🐶','🦊','🐼','🐸','🐵','🦄','🐲','🐰','🐯','🚀','⭐'];
+const AVATARS=['🐱','🐶','🦊','🐼','🐸','🐵','🦄','🐲','🐰','🐯','🦁','🐮','🐷','🐨','🐻','🐹','🐭','🐺','🦝','🦔','🐘','🦒','🐴','🐔','🐤','🐧','🦉','🦅','🦆','🐢','🐙','🐬','🐳','🦈','🐠','🦋','🐝','🐞','🦖','🦕','🚀','⭐','🌈','⚽','🤖','👾','🍓','👑'];
+const avatarPicker=(i,cur)=>`<div class="avpick">${AVATARS.map(a=>`<button type="button" data-av="${a}" data-who="${i}"${a===cur?' class="act" aria-pressed="true"':''}>${a}</button>`).join('')}</div>`;
+function setAvatar(i,a){const st=S.students[i];if(!st)return;st.avatar=a;save();render();}
 const defaults=()=>({
   title:'BẢNG THÀNH TÍCH', period:'Tháng 11/2026',
   qps:10, plannedSessions:9, game:30, bonusLabel:'Chơi trò chơi',
@@ -140,7 +147,20 @@ function applyRemote(d){S=d;try{localStorage.setItem(KEY,JSON.stringify(S))}catc
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>Math.max(0,Number(v)||0);
 const maxScore=()=>num(S.plannedSessions)*num(S.qps)+num(S.game);
-const sGame=x=>num(x.game), total=st=>st.sessions.reduce((a,x)=>a+num(x.score)+sGame(x),0)+num(st.game);
+/* buổi có "old" thuộc kỳ trước: vẫn hiện ở bảng tháng/ngày, không cộng vào thanh điểm */
+const sGame=x=>num(x.game), total=st=>st.sessions.reduce((a,x)=>x.old?a:a+num(x.score)+sGame(x),0)+num(st.game);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}; /* ngày theo giờ máy, không dùng giờ UTC */
+function newPeriod(name){
+  S.periodNo=num(S.periodNo)+1;
+  S.undoPeriod={period:S.period,games:S.students.map(s=>num(s.game))};
+  S.students.forEach(s=>{s.sessions.forEach(x=>{if(!x.old)x.old=S.periodNo});s.game=0});
+  S.period=name;save();render();
+}
+function undoNewPeriod(){
+  const u=S.undoPeriod;if(!u)return;
+  S.students.forEach((s,i)=>{s.sessions.forEach(x=>{if(x.old===S.periodNo)delete x.old});s.game=num(s.game)+num(u.games[i])});
+  S.period=u.period;S.periodNo=num(S.periodNo)-1;delete S.undoPeriod;save();render();
+}
 const fmtDate=d=>{if(!d)return'';const p=d.split('-');return p.length===3?`${p[2]}/${p[1]}`:d};
 
 function render(replay){
@@ -172,6 +192,7 @@ function render(replay){
     chart.querySelectorAll('.runner').forEach(e=>e.style.left=e.dataset.w+'%');
   }));
   renderTimeline();
+  if(window.PG&&PG.refreshGameMenu)PG.refreshGameMenu();
 }
 
 /* ---------- thanh theo dõi tháng / ngày ---------- */
@@ -230,7 +251,9 @@ function drawModal(){
       <div><label>Số câu tối đa từ trò chơi</label><input type="number" min="0" data-k="game" value="${S.game}"></div>
     </div>
     <div class="sum" id="maxsum">Điểm tối đa = ${S.plannedSessions} × ${S.qps} + ${S.game} = ${max}</div>
-    <div class="note">Thanh sẽ chạy từ 0 đến điểm tối đa này.</div>`;
+    <div class="note">Thanh sẽ chạy từ 0 đến điểm tối đa này.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="green" id="newP">🗓 Bắt đầu kỳ mới</button>${S.undoPeriod?'<button class="small" id="undoP">↩ Hoàn tác kỳ mới</button>':''}</div>
+    <div class="note">Kỳ mới: thanh điểm của cả hai bạn về 0. Các buổi cũ vẫn xem được ở bảng tiến độ theo tháng và ngày.</div>`;
   } else if(tab==='ms'){
     h+=`<div class="note">Mỗi mốc là một phần thưởng. Học sinh đạt đủ số câu sẽ mở khóa.</div>`;
     S.milestones.forEach((m,i)=>{h+=`<div class="row ms"><div><label>Icon</label><input data-m="${i}" data-f="icon" value="${esc(m.icon)}"></div>
@@ -242,15 +265,16 @@ function drawModal(){
     const i=+tab.slice(1), st=S.students[i];
     h+=`<div class="grid">
       <div><label>Tên học sinh</label><input data-s="${i}" data-f="name" value="${esc(st.name)}"></div>
-      <div><label>Hình đại diện</label><select data-s="${i}" data-f="avatar">${AVATARS.map(a=>`<option ${a===st.avatar?'selected':''}>${a}</option>`).join('')}</select></div>
+      <div style="grid-column:1/-1;order:9"><label>Hình đại diện (bấm để chọn)</label>${avatarPicker(i,st.avatar)}</div>
       <div><label>Màu thanh</label><input type="color" data-s="${i}" data-f="color" value="${esc(st.color)}"></div>
       <div><label>Game cộng thêm ngoài các buổi (tối đa ${S.game} cho cả kỳ)</label><input type="number" min="0" data-s="${i}" data-f="game" value="${num(st.game)}"></div>
     </div><label style="margin-top:16px">Kết quả từng buổi: kiểm tra (tối đa ${S.qps} câu) và game (tổng game cả kỳ tối đa ${S.game} câu)</label><div class="ss-h"><span>Ngày</span><span>📝 Kiểm tra</span><span>🎮 Game</span><span></span></div>`;
-    st.sessions.forEach((x,j)=>{h+=`<div class="row ss"><div><input type="date" data-s="${i}" data-j="${j}" data-f="date" value="${esc(x.date)}"></div>
+    let oldRows='';
+    st.sessions.forEach((x,j)=>{const row=`<div class="row ss"><div><input type="date" data-s="${i}" data-j="${j}" data-f="date" value="${esc(x.date)}"></div>
       <div><input type="number" min="0" title="Điểm kiểm tra" data-s="${i}" data-j="${j}" data-f="score" value="${num(x.score)}"></div>
       <div><input type="number" min="0" title="Điểm game" data-s="${i}" data-j="${j}" data-f="game" value="${sGame(x)}"></div>
-      <button class="red small" data-dels="${i}.${j}">✕</button></div>`});
-    h+=`<button class="green" data-adds="${i}">+ Thêm buổi học</button>
+      <button class="red small" data-dels="${i}.${j}">✕</button></div>`; if(x.old)oldRows+=row; else h+=row;});
+    h+=`<button class="green" data-adds="${i}">+ Thêm buổi học</button>${oldRows?`<details style="margin:10px 0"><summary>Buổi của các kỳ trước (không tính vào thanh điểm)</summary>${oldRows}</details>`:''}
       <div class="sum" id="stsum">Tổng: ${total(st)} / ${max} câu</div>`;
   }
   h+=`<div class="foot"><div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -263,13 +287,16 @@ modal.addEventListener('mousedown',e=>{downOnModal=e.target===modal});
 modal.addEventListener('touchstart',e=>{downOnModal=e.target===modal},{passive:true});
 modal.addEventListener('click',e=>{
   const t=e.target.closest('button'); if(!t){ if(e.target===modal&&downOnModal)closeSettings(); return;}
-  if(t.dataset.tab){tab=t.dataset.tab;drawModal();}
+  if(t.dataset.av){setAvatar(+t.dataset.who,t.dataset.av);drawModal();}
+  else if(t.dataset.tab){tab=t.dataset.tab;drawModal();}
   else if(t.id==='done')closeSettings();
   else if(t.id==='addM'){S.milestones.push({v:max2(),name:'Phần thưởng',icon:'🎁'});save();drawModal();}
-  else if(t.dataset.delm){S.milestones.splice(+t.dataset.delm,1);save();drawModal();}
+  else if(t.dataset.delm){const m=S.milestones[+t.dataset.delm];if(confirm('Xóa mốc thưởng "'+m.name+'" ('+num(m.v)+' câu)?')){S.milestones.splice(+t.dataset.delm,1);save();drawModal();}}
+  else if(t.id==='newP'){const d=new Date(),name=prompt('Bắt đầu kỳ mới: thanh điểm về 0, lịch sử vẫn giữ.\nTên kỳ mới:','Tháng '+(d.getMonth()+1)+'/'+d.getFullYear());if(name!==null){newPeriod(name.trim()||S.period);drawModal();}}
+  else if(t.id==='undoP'){if(confirm('Hoàn tác: đưa điểm của kỳ trước trở lại thanh điểm?')){undoNewPeriod();drawModal();}}
   else if(t.dataset.adds){const st=S.students[+t.dataset.adds];const last=st.sessions.at(-1);
-    st.sessions.push({date:new Date().toISOString().slice(0,10),score:0,game:0});save();drawModal();}
-  else if(t.dataset.dels){const [i,j]=t.dataset.dels.split('.').map(Number);S.students[i].sessions.splice(j,1);save();drawModal();}
+    st.sessions.push({date:today(),score:0,game:0});save();drawModal();}
+  else if(t.dataset.dels){const [i,j]=t.dataset.dels.split('.').map(Number),st=S.students[i],x=st.sessions[j];if(confirm('Xóa buổi '+fmtDate(x.date)+' của '+st.name+' (kiểm tra '+num(x.score)+', game '+sGame(x)+')?')){st.sessions.splice(j,1);save();drawModal();}}
   else if(t.id==='reset'){if(confirm('Đặt lại toàn bộ dữ liệu về mẫu?')){S=defaults();tab='general';save();drawModal();}}
   else if(t.id==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='thanh-tich.json';a.click();}
   else if(t.id==='imp')document.getElementById('file').click();
@@ -299,6 +326,7 @@ render();
 <script src="js/nav.js"></script>
 <script src="js/sample.js"></script>
 <script src="js/core.js"></script>
+<script src="js/music_synth.js"></script>
 <script src="js/qparser.js"></script>
 <script src="js/g_memory.js"></script>
 <script src="js/g_anagram.js"></script>
@@ -306,6 +334,9 @@ render();
 <script src="js/g_cross.js"></script>
 <script src="js/g_arena.js"></script>
 <script src="js/g_wordlink.js"></script>
+<script src="js/tactics_rules.js"></script>
+<script src="js/tactics_art.js"></script>
+<script src="js/g_tactics.js"></script>
 <script src="js/content.js"></script>
 <script src="js/app.js"></script>
 <script src="js/content_ui.js"></script>
@@ -314,7 +345,7 @@ render();
   var tl=document.getElementById("tabLearn"),tg=document.getElementById("tabGame"),vl=document.getElementById("viewLearn"),vg=document.getElementById("viewGame"),inited=false;
   var gameTok=0;
   function show(w,fromBack){var g=w==="game";if(!g&&window.PG&&PG.curShell)PG.curShell.destroy();vl.hidden=g;vg.hidden=!g;if(g&&!gameTok&&window.NAV&&!fromBack){gameTok=NAV.push(function(){gameTok=0;show("learn",true)});}else if(!g&&gameTok&&!fromBack){var tk=gameTok;gameTok=0;NAV.done(tk);}if(!g&&fromBack)gameTok=0;tl.classList.toggle("act",!g);tg.classList.toggle("act",g);try{localStorage.setItem("pg-tab",w)}catch(e){}
-    if(g&&!inited){inited=true;PG.initGameUI();} else if(!g){if(PG.curShell)PG.curShell.destroy();render();}}
+    if(g&&!inited){inited=true;PG.initGameUI();} else if(g){if(!PG.curShell&&PG.renderMenu)PG.renderMenu();} else if(!g){if(PG.curShell)PG.curShell.destroy();render();}}
   tl.onclick=function(){show("learn")};tg.onclick=function(){show("game")};
   var last="learn";try{last=localStorage.getItem("pg-tab")||"learn"}catch(e){}
   if(window.NAV)NAV.root=function(){if(!vg.hidden)show("learn",true)};

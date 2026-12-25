@@ -3,7 +3,7 @@
 Một app web tĩnh, mở được bằng trình duyệt hoặc GitHub Pages, gồm hai mục:
 
 - **Quá trình học:** thanh tiến độ của hai học sinh, các mốc phần thưởng, đăng nhập Google để đồng bộ.
-- **Game:** 5 trò chơi từ vựng tiếng Anh cho hai đội thi đấu trên một tablet: Lật thẻ ghép cặp, Đảo chữ cái, Đua nghe và chọn, Ô chữ bí mật, Đấu trường từ vựng.
+- **Game:** 7 trò chơi từ vựng tiếng Anh cho hai đội thi đấu trên một tablet: Lật thẻ ghép cặp, Đảo chữ cái, Đua nghe và chọn, Ô chữ bí mật, Đấu trường từ vựng, Ghép chữ hai đầu, Chiếm Ô Chiến Thuật.
 
 ## Chạy
 
@@ -111,3 +111,14 @@ Cú pháp chung cũ (`Câu 1:`, `@bài:`...) vẫn còn ở nút "🧰 Cú pháp
 ## Đồng bộ giữa các thiết bị
 
 Đăng nhập Google (nút góc trên) trên cả hai thiết bị. Ngoài thành tích học sinh, giờ còn đồng bộ: nội dung soạn riêng của từng game, bộ từ vựng dán tay, câu hỏi cú pháp cũ, cài đặt chung và tùy chọn từng game. Gộp theo TỪNG mục (mỗi ô nội dung có thời điểm sửa riêng): mục nào sửa sau cùng thì thắng, máy nào chỉ có thêm mục mới thì mục đó được đưa lên và không làm mất nội dung của máy kia. Nút "🔄 Đồng bộ ngay" trong menu Game ép đồng bộ và báo kết quả; nút "💾 Sao lưu nội dung (file)" / "📂 Nhập sao lưu" chuyển nội dung sang máy khác bằng file khi cần; dòng trạng thái trong menu có ghi số bản để kiểm tra hai máy đã dùng cùng bản mới chưa. Không đồng bộ: nhạc bật/tắt, tab đang xem, thống kê từ hay sai, file `data/vocab.txt` (file này đi theo GitHub).
+
+## Chiếm Ô Chiến Thuật
+
+Bàn 6×6, 2 bạn, chơi đủ 3 hiệp (mỗi hiệp tối đa 4 phút). Chọn ô, trả lời đúng thì đặt quân; nối 4 quân liền nhau là thắng hiệp. Mỗi bạn chọn kín 4 trong 8 lá chức năng, mỗi lá dùng một lần cả trận.
+
+- `js/tactics_rules.js`: luật, không dính giao diện. Đổi thời gian, số hiệp, bẫy sống mấy lượt ở `RULE` đầu file.
+- `js/tactics_art.js`: toàn bộ hình pixel vẽ bằng mã (8 lá, ô cờ, tháp, hố, 3 khung cảnh). Không có file ảnh ngoài.
+- `js/g_tactics.js`, `css/tactics.css`: giao diện và hiệu ứng.
+- Soạn câu riêng ở **Game → Soạn câu hỏi → Chiếm Ô Chiến Thuật** (mức VỪA = câu thường, KHÓ = câu khó). Chưa soạn thì lấy từ kho từ vựng.
+
+**Bài úp đánh số:** trong hộp bắt đầu của Chiếm Ô Chiến Thuật, chọn "Cách giữ bài → Bài úp đánh số". Lá nằm úp mang số 1–4, mỗi bạn tự nhớ số nào là lá gì.

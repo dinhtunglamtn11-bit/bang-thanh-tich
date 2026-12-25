@@ -48,12 +48,24 @@ function renderMenu() {
     h('button', { type: 'button', class: 'small', onclick: () => { const inp = h('input', { type: 'file', accept: '.json,application/json' }); inp.addEventListener('change', () => { if (inp.files[0]) NS.importContent(inp.files[0], n => alert(n < 0 ? 'File không hợp lệ.' : 'Đã nhập ' + n + ' mục nội dung. Vào 📝 Soạn nội dung từng game để xem.')); }); inp.click(); } }, '📂 Nhập sao lưu'),
     h('button', { type: 'button', onclick: async () => { const r = window.syncNow ? await window.syncNow() : { msg: 'Chưa tải xong phần đồng bộ, thử lại sau vài giây.' }; alert(r.msg); } }, '🔄 Đồng bộ ngay'),
     h('button', { type: 'button', onclick: voiceTest }, '🔊 Thử giọng đọc'));
-  const how = h('div', { class: 'ghow' }, '👫 Hai bạn ngồi hai bên: ', h('b', {}, NS.TEAM_ICON[0] + ' ' + NS.cfg.teams[0]), ' và ', h('b', {}, NS.TEAM_ICON[1] + ' ' + NS.cfg.teams[1]), (NS.cfg.split ? ' (màn hình chia đôi: bạn thứ nhất ngồi phía dưới, bạn thứ hai ngồi phía đối diện). ' : '. '), 'Chọn một trò chơi để bắt đầu!');
+  const how = h('div', { class: 'ghow' }, '👫 Hai bạn ngồi hai bên: ', avatarBtn(0), ' và ', avatarBtn(1), (NS.cfg.split ? ' (màn hình chia đôi: bạn thứ nhất ngồi phía dưới, bạn thứ hai ngồi phía đối diện). ' : '. '), 'Bấm vào tên để đổi con vật. Chọn một trò chơi để bắt đầu!');
   const lessons = (NS.handAll && NS.handAll.lessons) || [];
   const lessonPick = lessons.length ? h('div', { class: 'glesson' }, h('b', {}, '📖 Dùng bài soạn tay: '), select([['', 'Tất cả các bài']].concat(lessons.map(l => [l, l])), NS.cfg.lesson || '', v => { NS.cfg.lesson = v; NS.saveCfg(); NS.applyLesson(); renderMenu(); }), h('small', {}, ' (đổi "Nguồn câu hỏi" sang Trộn/Chỉ soạn tay trong Cài đặt chung để dùng)')) : null;
-  root.append(h('div', { class: 'gmenuhead' }, h('button', { class: 'small', type: 'button', onclick: () => window.showTab && window.showTab('learn') }, '◀ Quay lại bảng thành tích'), h('h2', { class: 'gh2' }, '🎮 CHỌN TRÒ CHƠI')), how, lessonPick, cards, status, tools);
+  root.append(...[h('div', { class: 'gmenuhead' }, h('button', { class: 'small', type: 'button', onclick: () => window.showTab && window.showTab('learn') }, '◀ Quay lại bảng thành tích'), h('h2', { class: 'gh2' }, '🎮 CHỌN TRÒ CHƠI')), how, lessonPick, cards, status, tools].filter(Boolean));
 }
 NS.renderMenu = renderMenu;
+
+/* đổi con vật ngay trong menu Game (lưu vào học sinh tương ứng ở bảng thành tích) */
+function avatarBtn(i) {
+  const open = () => {
+    const box = h('div', { class: 'avpick' });
+    const m = modal('Chọn hình cho ' + NS.cfg.teams[i], box);
+    AVATARS.forEach(a => box.append(h('button', { type: 'button', class: a === NS.TEAM_ICON[i] ? 'act' : '', onclick: () => { m.remove(); setAvatar(i, a); } }, a)));
+  };
+  return h('button', { class: 'avbtn', type: 'button', onclick: open }, NS.TEAM_ICON[i] + ' ' + NS.cfg.teams[i] + ' ✎');
+}
+/* bảng thành tích đổi (cài đặt, đồng bộ) thì vẽ lại menu đang mở */
+NS.refreshGameMenu = () => { NS.refreshTeams(); if (root && root.querySelector('.gcards')) renderMenu(); };
 
 function startDialog(g) {
   const saved = NS.LS.get('pg-opt-' + g.id, {}), opt = {};
@@ -68,7 +80,7 @@ function startDialog(g) {
       body.append(h('label', {}, o.label), inp, o.suggest ? h('div', { class: 'sugg' }, o.suggest.map(s => { const it = typeof s === 'string' ? { text: s } : s; return h('button', { class: 'small' + (it.set ? ' mine' : ''), type: 'button', onclick: () => pickSug(it) }, (it.set ? '✍ ' : '') + it.text); })) : null);
     }
   });
-  const guideBtn = g.guide ? h('button', { type: 'button', onclick: () => guideDialog(opt.map) }, '📖 Hướng dẫn ký hiệu') : null;
+  const guideBtn = g.guide || g.guideNode ? h('button', { type: 'button', onclick: () => (g.guideNode ? modal('📖 Hướng dẫn — ' + g.name, g.guideNode()) : guideDialog(opt.map)) }, g.guideNode ? '📖 Luật chơi và 8 lá bài' : '📖 Hướng dẫn ký hiệu') : null;
   const cdef = NS.content && NS.content.defs[g.id], cn = cdef ? NS.content.items(g.id).length : 0;
   const contentBox = cdef && cdef.parse ? h('div', { class: 'gcontent' }, h('div', {}, cn ? '✍ Có ' + cn + ' ' + cdef.unit + ' do bạn soạn cho game này.' : '✍ Chưa có nội dung soạn riêng: game dùng kho từ vựng.'), cn ? toggle('Dùng nội dung soạn riêng', NS.content.on(g.id), v => NS.content.setOn(g.id, v)) : null, h('button', { class: 'small', type: 'button', onclick: () => NS.contentDialog(g.id) }, '📝 Soạn / sửa nội dung cho game này')) : null;
   const m = modal(g.icon + ' ' + g.name, h('div', {}, h('p', {}, g.desc), contentBox, body, h('div', { class: 'rbtns' }, guideBtn, h('button', { class: 'green', type: 'button', onclick: () => { NS.LS.set('pg-opt-' + g.id, opt); m.remove(); launch(g, opt); } }, '▶ BẮT ĐẦU'))));
@@ -77,6 +89,13 @@ function launch(g, opt) {
   NS.handUsed.clear();
   const go = () => { root.innerHTML = ''; g.start({ root, opt, restart: () => launch(g, opt), exit: renderMenu }); };
   go();
+}
+
+let preview = -1, previewStop = 0;
+function previewMusic() {
+  const M = NS.music; clearTimeout(previewStop); M.stop(); M.reset(); preview = (preview + 1) % NS.synth.tracks.length;
+  NS.synth.select(preview); NS.synth.rewind(); NS.synth.level = M.vol; NS.synth.start(NS.audioCtx());
+  previewStop = setTimeout(() => NS.synth.stop(), 10000);
 }
 
 function settingsDialog() {
@@ -101,10 +120,12 @@ function settingsDialog() {
     h('label', {}, 'Nguồn câu hỏi'), select([['auto', 'Tự sinh từ kho từ vựng'], ['hand', 'Chỉ dùng câu soạn tay'], ['mix', 'Trộn cả hai']], c.source, v => { c.source = v; save(); }),
     toggle('📱 Chia đôi màn hình: hai bạn ngồi hai đầu tablet, mỗi bạn một nửa (nửa trên xoay ngược)', c.split, v => { c.split = v; save(); }),
     h('p', { class: 'note' }, 'Hình con vật đại diện lấy từ mục "Hình đại diện" của từng học sinh trong tab Quá trình học (nút ⚙ Cài đặt).'),
+    NS.musicControls(),
+    h('button', { class: 'small', type: 'button', onclick: previewMusic }, '▶ Nghe thử nhạc Chiếm Ô (bài kế tiếp)'),
     toggle('Âm thanh hiệu ứng', c.sound, v => { c.sound = v; save(); }), toggle('Rung khi chạm', c.vibrate, v => { c.vibrate = v; save(); }),
     toggle('Ưu tiên file âm thanh thu sẵn audio/<từ>.mp3', c.audioFiles, v => { c.audioFiles = v; save(); }),
     h('div', { class: 'rbtns' }, h('button', { class: 'small red', type: 'button', onclick: () => { NS.clearWrong(); NS.clearPuzzleUsed && NS.clearPuzzleUsed(); alert('Đã xóa thống kê từ hay sai và lịch sử ô chữ.'); } }, 'Xóa thống kê từ sai / lịch sử ô chữ')));
-  modal('⚙ Cài đặt chung', body, renderMenu);
+  modal('⚙ Cài đặt chung', body, () => { clearTimeout(previewStop); if (NS.synth) NS.synth.stop(); renderMenu(); });
 }
 
 function vocabDialog() {
