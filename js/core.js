@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-26 · kỳ mới, xác nhận xóa';
+NS.BUILD = '2026-12-26 · câu nghe bấm mới phát';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {

@@ -223,9 +223,8 @@ NS.games.push({
           bs.forEach((x, k) => { x.classList.add('locked'); if (k === q.answer) x.classList.add('right'); else if (k === i) x.classList.add('wrong'); }); fin(ok, i < 0);
         };
         if (q.listen) {
-          let left = 3; const rb = h('button', { type: 'button', class: 'small' }, '🔊 Nghe lại (3)'), slow = h('button', { type: 'button', class: 'small' }, '🐢 Chậm'), w = q.say || (q.word && q.word.text) || '';
-          const again = r => { if (left <= 0 || done || sh.paused) return; left--; rb.textContent = '🔊 Nghe lại (' + left + ')'; NS.speak(w, { rate: r }); }; NS.tap(rb, () => again(0.9)); NS.tap(slow, () => again(0.6)); el.append(h('div', { class: 'lbtns' }, rb, slow));
-          wait(200).then(v => { if (v && !done) NS.speak(w, { rate: 0.9 }); });
+          let left = 4; const rb = h('button', { type: 'button', class: 'small green' }, '🔊 Bấm để nghe (4)'), slow = h('button', { type: 'button', class: 'small' }, '🐢 Chậm'), w = q.say || (q.word && q.word.text) || '';
+          const again = r => { if (left <= 0 || done || sh.paused) return; left--; rb.textContent = '🔊 Nghe lại (' + left + ')'; rb.classList.remove('green'); NS.speak(w, { rate: r }); }; NS.tap(rb, () => again(0.9)); NS.tap(slow, () => again(0.6)); el.append(h('div', { class: 'lbtns' }, rb, slow));
         }
         const long = Math.max(...q.options.map(x => String(x).length)); el.append(h('div', { class: 'aqo' + (long > 26 ? ' one' : '') }, bs), foot); late = () => pick(-1);
       }

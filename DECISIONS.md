@@ -17,3 +17,4 @@
 - 2026-12-26 Chiếm Ô (theo yêu cầu giáo viên): thời gian chọn 10/15/20 giây (mặc định 15); chạm 2 lần mới chốt ô (tắt được); đồng hồ hiệp đứng khi hỏi Lá chắn / Cơ hội thứ hai / lật lá nào và khi hiện đáp án sai (3,5 giây).
 - 2026-12-26 Nhạc nền Chiếm Ô: 3 bài 8-bit tự soạn (mỗi bài hơn 3 phút), tạo bằng Web Audio (js/music_synth.js), mỗi hiệp một bài; file trong music/ (nếu có) được ưu tiên. Câu nghe: nhạc nhỏ dần còn 5% rồi to lại.
 - 2026-12-26 Bảng thành tích: "Bắt đầu kỳ mới" đánh dấu buổi cũ (x.old), thanh điểm chỉ cộng kỳ hiện tại, có hoàn tác; xóa buổi/mốc phải xác nhận; ngày của buổi mới lấy theo giờ máy.
+- 2026-12-26 Chiếm Ô (theo giáo viên): câu nghe không tự đọc, chỉ đọc khi bấm nút (tối đa 4 lần); nhạc nhỏ từ lúc câu hiện đến khi làm xong.
