@@ -171,7 +171,7 @@ NS.TAC = { N, EMPTY, HOLE, RULE, CARD, IDS, PRESET, maxUses, near, newBoard, run
    ui cần có: draft() -> [4 lá, 4 lá] · chooseAction(t,S) -> {type:'cell',cell} | {type:'card',card,targets} | null (hết giờ)
    chooseEffect(t,lá,S,danhSách) -> một ô / một mã lá trong danh sách, hoặc null
    ask(t,{hard,card,step}) -> true/false · askShield(t,card,cell) · askSecond(t) -> true/false · askBoth(k) -> [bool,bool]
-   timeUp() -> hết 4 phút chưa. Tùy chọn: changeCards(t,hiệp,S), roundStart, turnStart, event(loại, dữ liệu, S), roundEnd, updated, dead()
+   timeUp() -> hết 4 phút chưa. Tùy chọn: changeCards(t,hiệp,S), roundStart, turnStart, endTurn(t), event(loại, dữ liệu, S), roundEnd, updated, dead()
    o.numbered (bài úp đánh số): askShield / askSecond trả về LÁ được chọn (hoặc null) thay vì true/false. */
 NS.tacticsRun = async function (ui, o) {
   o = o || {}; const rnd = o.rnd || NS.rand, call = async (f, ...a) => (ui[f] ? ui[f](...a) : undefined), dead = () => !!(ui.dead && ui.dead());
@@ -232,7 +232,7 @@ NS.tacticsRun = async function (ui, o) {
 
   async function doTurn(t) {
     const foe = 1 - t; S.turnNo++;
-    if ((!S.places[t] || !freeFor(S, t).length) && !S.decks[t].some(id => canPlay(S, t, id))) { await ev('stuck', { t }); return; }
+    if ((!S.places[t] || !freeFor(S, t).length) && !S.decks[t].some(id => canPlay(S, t, id))) { await ev('stuck', { t }); return 'stuck'; }
     await call('turnStart', t, S); if (dead()) return;
     const a = await ui.chooseAction(t, S); if (dead()) return;
     if (a && !validAction(S, t, a)) throw new Error('Nước đi không hợp lệ: ' + JSON.stringify(a));
@@ -292,14 +292,17 @@ NS.tacticsRun = async function (ui, o) {
     let t = (S.first + S.round - 1) % 2, res = null;
     await call('roundStart', S.round, t, S); if (dead()) return null; await upd();
     while (!res) {
-      await doTurn(t); if (dead()) return null;
+      const did = await doTurn(t); if (dead()) return null;
       for (const p of [t, 1 - t]) { const L = lineOf(S.board, p); if (L) { res = { winner: p, by: 'line', cells: L, count: [count(S.board, 0), count(S.board, 1)], chain: [longest(S.board, 0), longest(S.board, 1)] }; break; } }
       if (res) break;
       await afterTurn(t); if (dead()) return null;
       const full = isFull(S.board), up = !!ui.timeUp();
       if (full || up || (!S.places[0] && !S.places[1])) { res = judge(S.board); res.end = full ? 'full' : up ? 'time' : 'turns';if (res.winner < 0) { await call('duelStart', res, S); if (dead()) return null; res.winner = await duel(); if (dead()) return null; } break; }
+      /* người vừa đi bấm "Kết thúc lượt" mới sang bạn kia (bị bỏ lượt vì hết nước thì khỏi bấm) */
+      if (did !== 'stuck') { await call('endTurn', t, S); if (dead()) return null; }
       t = 1 - t;
     }
+
     S.wins[res.winner]++; S.results.push(res); await call('roundEnd', S.round, res, S); if (dead()) return null;
   }
   S.round = RULE.rounds;

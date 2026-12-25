@@ -151,3 +151,5 @@
 .treact.flip .tmini{rotate:180deg} /* bàn nhỏ quay đúng chiều với bàn thật */
 .land .tdraft.tchange{gap:5px;padding-top:3px;padding-bottom:3px} /* đổi bài màn ngang: khỏi phải cuộn */
 .tpst .tplace.low b{color:#ff8a6a}
+.tpmsg button.tend{min-height:54px;font-size:21px;padding:6px 16px}
+.tnum:disabled{filter:grayscale(1) brightness(.55);cursor:default}
