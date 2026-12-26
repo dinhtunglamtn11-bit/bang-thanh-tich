@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-26 · Chiếm Ô: chữ số lượt ở màn chọn bài đúng với trận 5 hiệp';
+NS.BUILD = '2026-12-26 · Chiếm Ô: hiệp 5 tung xu trước khi chọn bài, người thắng đi trước';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {

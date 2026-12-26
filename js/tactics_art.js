@@ -726,6 +726,20 @@ SCENE.push(
 
 /* ---------- Kho hình (vẽ một lần rồi giữ) ---------- */
 const memo = {}; const once = (k, f) => memo[k] || (memo[k] = f());
+/* đồng xu tung đầu trận: mặt 0 = Mặt Trời (đỏ son, viền vàng), mặt 1 = Mặt Trăng (đen, viền bạc) */
+function coinSVG(side) {
+  const [o1, o2, i1, i2, line] = side ? ['#ffffff', '#70768c', '#3a3a48', '#0c0c12', '#d8dcea'] : ['#fff0a8', '#a87408', '#f0503a', '#a80f12', '#ffd45a'];
+  let ring = '', body = '';
+  for (let i = 0; i < 24; i++) ring += i % 2 ? `<circle cx="100" cy="30" r="2.6" fill="${line}" transform="rotate(${i * 15} 100 100)"/>` : `<path d="M100 25l3.4 5-3.4 5-3.4-5z" fill="${line}" transform="rotate(${i * 15} 100 100)"/>`;
+  const star = (x, y, r) => `<polygon fill="#f2f4fb" points="${Array.from({ length: 10 }, (_, i) => { const a = Math.PI * i / 5 - Math.PI / 2, q = i % 2 ? r * 0.45 : r; return (x + Math.cos(a) * q).toFixed(1) + ',' + (y + Math.sin(a) * q).toFixed(1); }).join(' ')}"/>`;
+  if (side) body = '<path d="M108 54A46 46 0 1 0 108 146C86 138 74 120 74 100C74 80 86 62 108 54Z" fill="#f2f4fb" transform="translate(-4 0)"/>' + star(132, 86, 10) + star(124, 120, 6.5);
+  else {
+    for (let i = 0; i < 12; i++) body += `<path d="M100 44L109 70H91Z" fill="#ffd45a" stroke="#a86a08" stroke-width="1.5" transform="rotate(${i * 30} 100 100)"/><path d="M100 56L103.5 70H96.5Z" fill="#ffe9a0" transform="rotate(${i * 30 + 15} 100 100)"/>`;
+    body += '<circle cx="100" cy="100" r="29" fill="#ffd45a" stroke="#a86a08" stroke-width="2"/><circle cx="100" cy="100" r="22" fill="#ffe58a"/>';
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o1}"/><stop offset="1" stop-color="${o2}"/></linearGradient><radialGradient id="i" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${i1}"/><stop offset="1" stop-color="${i2}"/></radialGradient></defs><circle cx="100" cy="100" r="99" fill="url(#o)"/><circle cx="100" cy="100" r="85" fill="url(#i)" stroke="${line}" stroke-width="3"/><circle cx="100" cy="100" r="62" fill="none" stroke="${line}" stroke-width="1.5"/>${ring}${body}</svg>`;
+}
+
 const A = NS.TACART = {
   C, THEME, TEAM, hash,
   cardURL: id => once('u' + id, () => { const s = surf(W, H); if (id === 'back') drawBack(s); else { DRAW[id](s); frame(s, TYPE[id], NAMES[id]); } return s.canvas(3).toDataURL(); }),
@@ -738,6 +752,7 @@ const A = NS.TACART = {
   PIECES, piece: (id, t) => once('q' + id + t, () => drawPiece(id, t)), pieceURL: (id, t) => once('qu' + id + t, () => bigger(A.piece(id, t), 144, 144)),
   sceneURL: r => once('su' + r, () => A.scene(r).toDataURL()),
   cupURL: t => once('cu' + t, () => drawCup(t).canvas(3).toDataURL()),
+  coinURL: side => once('co' + side, () => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(coinSVG(side))),
   /* biểu tượng nhỏ của lá: cắt phần giữa tranh */
   icon: id => once('i' + id, () => { const s = surf(W, H); DRAW[id](s); const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); g.drawImage(s.canvas(), 16, 26, 96, 96, 0, 0, 96, 96); return c; })
 };

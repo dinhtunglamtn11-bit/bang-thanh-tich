@@ -15,11 +15,11 @@ const INFO = id => CARD[id] || Object.assign({ after: id === 'xrecall' ? 'mycard
 NS.tacticsGuide = function () {
   const sec = (t, n) => h('div', { class: 'gsec' }, h('h3', {}, t), n), ul = a => h('ul', {}, a.map(x => h('li', {}, x)));
   return h('div', { class: 'gguide' },
-    sec('🎯 Cách chơi', ul(['Mỗi lượt làm một việc: chọn một ô trống (chạm lại để chốt) rồi trả lời câu hỏi, hoặc kích hoạt một lá.', 'Nối 4 quân liền nhau theo hàng, cột hoặc đường chéo thì thắng hiệp ngay.', 'Mỗi hiệp, mỗi bạn có một số lượt đặt quân (chọn lúc bắt đầu, mặc định ' + RULE.places + '). Chọn ô đặt thường tốn 1 lượt, kể cả trả lời sai hay hết giờ; dùng lá không tốn.', 'Chọn lúc bắt đầu: trận 3 hiệp hoặc 5 hiệp. Chơi đủ số hiệp. Hiệp kết thúc khi có 4 quân liền nhau, kín bàn, cả hai hết lượt đặt hoặc hết 4 phút.', '🏆 Thang điểm 10: thắng hiệp tối đa 6 điểm (3 hiệp: mỗi hiệp 2 điểm; 5 hiệp: hiệp 1–4 mỗi hiệp 1 điểm, hiệp 5 được 2 điểm) + trả lời đúng tối đa 4 điểm (đúng từ 90%: 4 · từ 75%: 3 · từ 60%: 2 · từ 40%: 1). Hiệp hòa thì chia đôi điểm của hiệp đó (hiệp đáng 1 điểm: mỗi bạn 0.5; hiệp đáng 2 điểm: mỗi bạn 1). Hết trận mà bằng điểm thì đấu nhanh 10 câu: hai bạn cùng một câu, ai đúng trước được điểm, bấm sai thì mất quyền câu đó; còn bằng thì hỏi tiếp đến khi hơn nhau. Trên đầu màn hình chỉ hiện điểm thắng hiệp, điểm trả lời cộng khi hết trận.', 'Hết giờ hoặc kín bàn: so số quân, rồi so chuỗi dài nhất, vẫn bằng thì hiệp hòa.'])),
+    sec('🎯 Cách chơi', ul(['Đầu trận tung xu: một bạn chọn Mặt Trời hoặc Mặt Trăng (hai bạn thay phiên nhau được chọn), bạn kia nhận mặt còn lại. Xu ra mặt của ai thì người đó đi trước hiệp 1; hiệp 2–4 đổi lượt, hiệp 5 tung xu lại.', 'Mỗi lượt làm một việc: chọn một ô trống (chạm lại để chốt) rồi trả lời câu hỏi, hoặc kích hoạt một lá.', 'Nối 4 quân liền nhau theo hàng, cột hoặc đường chéo thì thắng hiệp ngay.', 'Mỗi hiệp, mỗi bạn có một số lượt đặt quân (chọn lúc bắt đầu, mặc định ' + RULE.places + '). Chọn ô đặt thường tốn 1 lượt, kể cả trả lời sai hay hết giờ; dùng lá không tốn.', 'Chọn lúc bắt đầu: trận 3 hiệp hoặc 5 hiệp. Chơi đủ số hiệp. Hiệp kết thúc khi có 4 quân liền nhau, kín bàn, cả hai hết lượt đặt hoặc hết 4 phút.', '🏆 Thang điểm 10: thắng hiệp tối đa 6 điểm (3 hiệp: mỗi hiệp 2 điểm; 5 hiệp: hiệp 1–4 mỗi hiệp 1 điểm, hiệp 5 được 2 điểm) + trả lời đúng tối đa 4 điểm (đúng từ 90%: 4 · từ 75%: 3 · từ 60%: 2 · từ 40%: 1). Hiệp hòa thì chia đôi điểm của hiệp đó (hiệp đáng 1 điểm: mỗi bạn 0.5; hiệp đáng 2 điểm: mỗi bạn 1). Hết trận mà bằng điểm thì đấu nhanh 10 câu: hai bạn cùng một câu, ai đúng trước được điểm, bấm sai thì mất quyền câu đó; còn bằng thì hỏi tiếp đến khi hơn nhau. Trên đầu màn hình chỉ hiện điểm thắng hiệp, điểm trả lời cộng khi hết trận.', 'Hết giờ hoặc kín bàn: so số quân, rồi so chuỗi dài nhất, vẫn bằng thì hiệp hòa.'])),
     sec('🎴 Lá chức năng', h('div', {}, ul(['Mỗi bạn chọn 4 lá trong ' + T.IDS.length + ' lá.', 'Trong MỘT hiệp, mỗi lá chỉ dùng được 1 lần. Cả trận dùng được 2 lần (Tịch thu 3 lần). Hiệp 1 chưa dùng thì vẫn còn đủ 2 lượt cho hiệp 2 và 3; đến hiệp 3 chỉ dùng được 1 lần, lượt dư thì bỏ.', 'Hồi bài là ngoại lệ: lá được hồi dùng lại được ngay trong hiệp đó.', 'Chạm lá rồi bấm "Kích hoạt" (nút xám là chưa dùng được). Trả lời sai thì vẫn mất 1 lần dùng.', 'Lá có đặt quân: chọn ô → trả lời đúng → quân được đặt → bảng hiệu ứng hiện ra → chọn mục tiêu. Đặt quân xong đủ 4 là thắng ngay.']), h('div', { class: 'tgcards' }, T.IDS.map(id => h('div', { class: 'tgcard' }, img(id), h('div', {}, h('b', {}, CARD[id].icon + ' ' + CARD[id].name), h('p', {}, CARD[id].desc))))))),
     sec('🔄 Đổi bài giữa các hiệp', ul(['Trước hiệp 2: được đổi 1 lá.', 'Trước hiệp 3: có 2 suất. Mỗi suất đổi 1 lá, hoặc hồi 1 lượt cho 1 lá đã hết lượt (được đổi 1 và hồi 1).', 'Trước hiệp 3 lá mới đổi vào chỉ còn 1 lượt dùng.', 'Trước hiệp 4: chỉ được hồi, tối đa 2 lá đã hết lượt. Không đổi lá.'])),
     sec('❓ Hiệp 4: Ô bí mật', h('div', {}, ul(['Trước lượt đầu, mỗi bạn đặt liền 2 ô "?" lên bàn. Không ai biết trong ô có gì.', 'Lượt đầu của mỗi bạn chưa được đặt quân vào ô "?".', 'Đặt quân vào ô "?" (bằng lượt thường hay bằng lá) thì phải trả lời câu khó. Đúng: hiệu ứng lá làm trước, rồi quay ô "?". Sai hoặc hết giờ: ô thành ô thường. Dính bẫy thì ô vẫn còn dấu "?".', 'Đặt quân đủ 4 liền nhau thì thắng ngay, không quay nữa. Trong 2 ô của một bạn nhiều nhất 1 ô ra hiệu ứng xấu.', 'Lá Di chuyển không đẩy hay nhích quân vào ô "?".', '🧊 Đóng băng và ⛓️ Kẹt tay chỉ khóa lá chủ động, lá phản ứng vẫn dùng được. 💥 Phá thì chủ quân vẫn dùng được Lá chắn hoặc Phản đòn.']), ul(Object.keys(T.BOXFX).map(k => T.BOXFX[k].icon + ' ' + T.BOXFX[k].name + (T.BOXFX[k].good ? '' : ' (xấu)') + ': ' + T.BOXFX[k].text)))),
-    sec('🏟️ Hiệp 5: Cấm – chọn', ul(['Bỏ hết bài cũ. Mỗi bạn chọn công khai lá đầu tiên (được trùng nhau), rồi tung xu xem ai đi trước.', 'Sau đó mỗi bạn lần lượt: cấm → chọn → cấm → chọn, đủ 3 lá. Cấm là bắt buộc.', 'Lần cấm đầu được cấm cả lá đối thủ đang cầm: lá đó cả hai đều mất, ai mất được chọn lá thay ngay (bạn bị cấm chọn trước), lá thay không bị cấm nữa. Lần cấm sau chỉ cấm lá chưa ai chọn.', 'Mỗi lá 1 lượt. Mỗi bạn chọn kín 1 lá "át" được 2 lượt. Tịch thu cũng chỉ 1 lượt như lá thường.', 'Mỗi bạn được tặng thêm lá 🎲 Ô bí mật: biến 1 ô trống thành "?" và đặt quân ngay. Không gì khóa, chặn hay tịch thu được.'])),
+    sec('🏟️ Hiệp 5: Cấm – chọn', ul(['Bỏ hết bài cũ. Tung xu như đầu trận: ai đoán đúng thì chọn trước, cấm trước và đi trước ở hiệp 5.', 'Mỗi bạn chọn công khai lá đầu tiên (được trùng nhau).', 'Sau đó mỗi bạn lần lượt: cấm → chọn → cấm → chọn, đủ 3 lá. Cấm là bắt buộc.', 'Lần cấm đầu được cấm cả lá đối thủ đang cầm: lá đó cả hai đều mất, ai mất được chọn lá thay ngay (bạn bị cấm chọn trước), lá thay không bị cấm nữa. Lần cấm sau chỉ cấm lá chưa ai chọn.', 'Mỗi lá 1 lượt. Mỗi bạn chọn kín 1 lá "át" được 2 lượt. Tịch thu cũng chỉ 1 lượt như lá thường.', 'Mỗi bạn được tặng thêm lá 🎲 Ô bí mật: biến 1 ô trống thành "?" và đặt quân ngay. Không gì khóa, chặn hay tịch thu được.'])),
     sec('🔢 Bài úp đánh số (tùy chọn)', ul(['4 lá nằm úp, mang số 1–4. Tự nhớ số nào là lá gì. Đổi lá thì lá mới nằm đúng số của lá cũ.', 'Đến lượt, bấm "👁 Xem bài" để ngửa cả bộ bài của mình (hiệp 5 là 3 lá) trong 10 giây rồi úp lại. Số lần xem cho cả trận chọn lúc bắt đầu.', 'Nếu bật lúc bắt đầu: đến lượt, nhấn giữ một lá úp của mình để đọc hiệu ứng bằng chữ nhỏ (lấy tay che), thả tay là mất. Lá không lật lên.', 'Đã bấm "Kích hoạt" một lá úp thì không đổi ý được.', 'Khi bị tấn công hoặc trả lời sai, máy hỏi "chọn lá nào?" dù bạn có Lá chắn / Cơ hội thứ hai hay không. Chọn nhầm thì không có tác dụng, lá không mất lượt.'])),
     sec('📲 Chơi theo lượt (tùy chọn)', ul(['Mỗi bạn cầm máy trong lượt của mình: máy nhắc "đưa máy cho bạn kia" khi đổi người.', 'Chữ không xoay ngược. Bạn đang cầm máy thấy bài của mình, bài bạn kia úp.'])),
     sec('⏱️ Thời gian', ul(['Số giây chọn ô hoặc lá và số giây trả lời do bạn tự nhập lúc bắt đầu (Đột kích, Phá hủy, Hoán đổi có ô nhập giây riêng).', 'Lá phản ứng của đối thủ: máy che kín và nhắc đưa máy cho bạn kia. Màn hình báo rõ đối thủ dùng lá gì và nhắm vào quân nào. Bạn kia bấm xác nhận đã cầm máy thì mới thấy bài của mình, và có đúng 10 giây để chọn lá; không bấm là không kích hoạt. Chọn xong thì trả máy.', 'Đồng hồ hiệp đứng khi đang hỏi lá phản ứng, khi xem bài, đổi bài và chuyền máy.', 'Hết giờ chọn thì mất lượt. Hết giờ trả lời thì tính là sai.', 'Số lượt còn lại và lá đã dùng của mỗi bạn chỉ hiện khi đến lượt bạn đó. Muốn biết đối thủ còn gì thì dùng Tịch thu.', 'Xong nước đi, người vừa chơi bấm "✔ Kết thúc lượt" ở khu bài của mình thì mới sang bạn kia; trong lúc chờ, đồng hồ hiệp đứng.',
@@ -84,7 +84,18 @@ NS.games.push({
       const dw = Math.floor(land ? Math.min((W - 40) / 7 - 9, ((H - 270) / 2 - 66) / 1.5, 160) : Math.min((W - 30) / 5 - 10, ((H - 290) / 3 - 66) / 1.5, 170));
       const sw = Math.floor(land ? Math.min((W - 40) / 9 - 9, ((H - 340) / 2 - 66) / 1.5, 140) : Math.min((W - 30) / 5 - 10, ((H - 340) / 3 - 66) / 1.5, 140)); /* màn đổi bài */
       const rw = Math.floor(Math.min((W - 80) / 4 - 10, (H / 2 - 100) / 1.5, 200));
+      setTimeout(() => fit(box.querySelector('.tfull .tdraft')), 0);
       for (const [k, v] of [['--bs', bs], ['--pw', Math.floor(pw)], ['--ph', Math.floor(ph)], ['--cw', Math.max(40, cw)], ['--dw', Math.max(56, dw)], ['--rw', Math.max(50, rw)], ['--sw', Math.max(56, sw)]]) box.style.setProperty(k, v + 'px');
+    };
+    /* màn chọn bài: thu lá cho đến khi mọi thứ (kể cả phần giải thích và nút chốt) nằm gọn trong màn hình; chật quá mới bỏ dòng chữ dưới lá */
+    const fit = host => {
+      if (!host || !host.querySelector('.tgroups')) return;
+      const over = () => host.scrollHeight > host.clientHeight + 1 || host.scrollWidth > host.clientWidth + 1;
+      host.style.removeProperty('--gw'); host.classList.remove('nocap');
+      const card = host.querySelector('.tgroups .tdcard'); if (!card || !card.offsetWidth) return;
+      const shrink = min => { let w = card.offsetWidth; while (over() && w > min) { w -= 2; host.style.setProperty('--gw', w + 'px'); } };
+      shrink(82);
+      if (over()) { host.style.removeProperty('--gw'); host.classList.add('nocap'); shrink(40); }
     };
     const ro = window.ResizeObserver ? new ResizeObserver(layout) : null; if (ro) ro.observe(sh.area); layout();
 
@@ -248,11 +259,6 @@ NS.games.push({
       strip.style.transition = 'none'; strip.style.transform = 'translateY(' + (step - step * n) + 'px)'; strip.children[n].classList.add('hit'); /* chốt đúng giữa khung dù hiệu ứng trượt còn trễ */ NS.sfx(F.good ? 'win' : 'bad'); note.textContent = F.icon + ' ' + F.name + ': ' + F.text;
       if (await wait(2200)) clearLayer();
     };
-    const coin = async f => {
-      NS.sfx('tick');
-      setFull(h('div', { class: 'tcov tcoin' }, h('b', {}, '🪙 Tung xu'), h('div', { class: 'coin' }, ic(f)), h('p', { class: 'big' }, who(f) + ' đi trước!')), 'gate'); full.style.backgroundImage = 'url(' + A.gateURL() + ')';
-      if (await wait(calm ? 1500 : 2800)) setFull(null);
-    };
     const yesNo = (t, id, title, sub, yes, no) => new Promise(res => {
       clearLayer(); layer.className = 'tlayer show dim'; const b = bar(); let done = false;
       const end = v => { if (done || sh.paused) return; done = true; clock.hold--; tm.stop(); clearLayer(); res(v); };
@@ -345,7 +351,7 @@ NS.games.push({
     });
 
     /* ---------- màn che kín ---------- */
-    const setFull = (node, cls) => { full.innerHTML = ''; full.style.backgroundImage = ''; full.className = 'tfull' + (node ? ' show ' + (cls || '') : ''); if (node) full.append(...[].concat(node)); };
+    const setFull = (node, cls) => { full.innerHTML = ''; full.style.backgroundImage = ''; full.className = 'tfull' + (node ? ' show ' + (cls || '') : ''); if (node) { full.append(...[].concat(node)); if (!Array.isArray(node) && node.classList.contains('tdraft')) fit(node); } };
     /* t = bạn đang giữ máy. back = true: gọi bạn kia quay lại */
     const cover = (t, back, sub, btn, cancel, away) => new Promise(res => {
       clock.hold++; const end = v => { if (sh.paused) return; clock.hold--; setFull(null); res(v); };
@@ -409,7 +415,7 @@ NS.games.push({
       const step = d.kind === 'first' ? 0 : ban || d.kind === 'replace' ? (d.banned.length > 2 ? 3 : 1) : d.banned.length > 2 ? 4 : 2;
       detail(info, null, hint);
       const host = screen(t, 'tsel tban-pick' + (ban ? ' banning' : ''));
-      host.append(h('h2', {}, who(t) + ' · ' + title), h('div', { class: 'tprog' }, ['Lá đầu', 'Cấm 1', 'Chọn 2', 'Cấm 2', 'Chọn 3'].map((n, i) => h('span', { class: i === step ? 'on' : i < step ? 'done' : '' }, n))), draftNotes.length ? h('div', { class: 'tnote' }, draftNotes.slice(-2).map(x => h('span', {}, x))) : null, h('div', { class: 'thands' }, hand(0), hand(1)), cards, info, h('div', { class: 'tdbot' }, okb));
+      host.append(h('h2', {}, who(t) + ' · ' + title), h('div', { class: 'tprog' }, ['Lá đầu', 'Cấm 1', 'Chọn 2', 'Cấm 2', 'Chọn 3'].map((n, i) => h('span', { class: i === step ? 'on' : i < step ? 'done' : '' }, n))), h('div', { class: 'tnote' }, draftNotes.slice(-2).map(x => h('span', {}, x))), h('div', { class: 'thands' }, hand(0), hand(1)), cards, info, h('div', { class: 'tdbot' }, okb));
       setFull(host, 'draft');
     });
     /* mỗi bạn chọn kín 1 lá "át" được 2 lượt */
@@ -536,6 +542,7 @@ NS.games.push({
           canSwap ? h('div', { class: 'tstep' + (waiting ? ' on' : '') }, h('span', {}, waiting ? '👇 Chạm lá MỚI muốn lấy' : 'Các lá khác (bấm "Đổi" ở trên rồi chọn)')) : null,
           pool, h('div', { class: 'tsum' }, sum), info,
           h('div', { class: 'tdbot' }, NS.tap(ok, () => { if (!waiting) done(n ? { swap: pairs.map(p => [p.out, p.inn]), restore: back.slice() } : null); })));
+        if (host.isConnected) fit(host);
       };
       setFull(host, 'draft'); paint();
     });
@@ -564,7 +571,6 @@ NS.games.push({
       async boomblock({ cell }) { const [x, y] = centre(cell); NS.sfx('clang'); burst(x, y, 30, ['#ffffff', '#ffe27a', '#e8ac2c'], 80, 0.1); await banner(1700, '🏰 Giáp đỡ được Nổ!', ''); },
       async freeze({ t }) { NS.sfx('clang'); await banner(1900, '🧊 Đóng băng!', 'trap', who(1 - t) + ' không dùng được lá chủ động ở lượt tới'); },
       async jam({ t }) { NS.sfx('bad'); await banner(1900, '⛓️ Kẹt tay!', 'bad', who(t) + ' không dùng được lá chủ động ở lượt tới'); },
-      async coin({ t }) { await coin(t); },
       async draft({ t, kind, card }) { draftNotes.push(who(t) + (kind === 'replace' ? ' chọn lá thay: ' : ' chọn: ') + CARD[card].name); await pickFx(t, kind, card); },
       async ban({ t, card, owners }) { draftNotes.push(who(t) + ' CẤM ' + CARD[card].name + (owners.length ? ' · ' + owners.map(p => names[p]).join(' và ') + ' mất lá, chọn lá thay' : '')); await banFx(t, card, owners); },
       async second({ t }) { await showCard(t, 'second', 'dùng Cơ hội thứ hai'); },
@@ -614,8 +620,59 @@ NS.games.push({
       },
     };
 
+    /* ---------- tung xu: một bạn chọn mặt, bạn kia nhận mặt còn lại, đoán trúng thì đi trước ---------- */
+    const SIDE = ['☀️ Mặt Trời', '🌙 Mặt Trăng'];
+    /* hai bạn thay phiên nhau được chọn mặt, nhớ qua các trận */
+    const chooser = () => { const t = +NS.LS.get('pg-coin-turn', 0) === 1 ? 1 : 0; NS.LS.set('pg-coin-turn', 1 - t); return t; };
+    /* xu bay lên, lộn nhiều vòng, rơi xuống, nảy hai cái rồi lắc cho đến khi nằm yên ở mặt res. Tạm dừng thì xu đứng yên */
+    const spin = (cw, cn, sd, res) => new Promise(ok => {
+      const T1 = calm ? 300 : 1700, B1 = calm ? 0 : 420, B2 = calm ? 0 : 260, W = calm ? 0 : 800, to = 360 * (calm ? 1 : 6) + res * 180;
+      let d = 0, last = performance.now(), hit = 0;
+      const pose = (y, rx, ry, tilt) => { const k = 1 - Math.min(y / 1.5, 1) * 0.55; cw.style.transform = 'translateY(calc(var(--cs) * ' + (-y).toFixed(3) + ')) rotateX(' + (-tilt) + 'deg)'; cn.style.transform = 'rotateY(' + ry + 'deg) rotateX(' + rx + 'deg)'; sd.style.transform = 'scale(' + k + ')'; sd.style.opacity = 0.5 * k; };
+      const frame = now => {
+        if (sh.dead) { ok(false); return; }
+        if (!sh.paused) d += Math.max(0, Math.min(100, now - last));
+        last = now;
+        const n = d >= T1 + B1 + B2 ? 3 : d >= T1 + B1 ? 2 : d >= T1 ? 1 : 0; if (n > hit) { hit = n; NS.sfx('place'); NS.vibe(20); }
+        if (d < T1) { const p = d / T1, e = p * (2 - p) * 0.35 + p * 0.65; pose(4 * p * (1 - p) * 1.1, (to - 35) * e, Math.sin(p * Math.PI * 2) * 18, Math.sin(p * Math.PI) * 12); }
+        else if (d < T1 + B1) { const q = (d - T1) / B1; pose(4 * q * (1 - q) * 0.3, to - 35 + 55 * q, 0, 0); }
+        else if (d < T1 + B1 + B2) { const u = (d - T1 - B1) / B2; pose(4 * u * (1 - u) * 0.1, to + 20 - 30 * u, 0, 0); }
+        else if (d < T1 + B1 + B2 + W) { const w = (d - T1 - B1 - B2) / W, a = (1 - w) ** 2; pose(0, to - 10 * a * Math.cos(w * 20), Math.sin(w * 20) * 9 * a, 0); }
+        else { pose(0, to, 0, 0); ok(true); return; }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+    const toss = async () => {
+      const c = chooser(), coinEl = h('div', { class: 'tc3' }), sd = h('i', { class: 'tcsh' });
+      for (let z = -5; z <= 5; z++) coinEl.append(h('b', { class: 'tce', style: 'transform:translateZ(' + z + 'px);background:' + (z % 2 ? '#8a6a20' : '#c9a64a') }));
+      [0, 1].forEach(side => coinEl.append(h('img', { class: 'tcf f' + side, src: A.coinURL(side), alt: '' })));
+      const wrap = h('div', { class: 'tcw' }, coinEl), stage = h('div', { class: 'tcstage' }, sd, wrap);
+      const top = h('p', { class: 'big flip' }), msg = h('p', { class: 'big' }), ctl = h('div', { class: 'tynb' });
+      const card = h('div', { class: 'tcov tcoin t' + c }, split ? top : null, stage, msg, ctl);
+      const say2 = text => { msg.textContent = text; top.textContent = text; };
+      clearLayer(); if (turnMode) { holder = -1; redraw(); } /* màn chung: sau đó ai cầm máy thì nhắc đưa lại */
+      setFull(card, 'gate'); full.style.backgroundImage = 'url(' + A.gateURL() + ')';
+      say2(who(c) + ' chọn mặt xu');
+      if (split) { top.style.visibility = 'hidden'; if (c === 1) card.classList.add('flip'); } /* lúc chọn thì cả khung quay về phía bạn được chọn */
+      const face = await new Promise(ok => {
+        SIDE.forEach((name, side) => ctl.append(NS.tap(h('button', { type: 'button', class: 'tcpick' }, h('img', { src: A.coinURL(side), alt: '' }), name.slice(name.indexOf(' ') + 1)), () => { if (!sh.paused) ok(side); })));
+      });
+      if (sh.dead) return null;
+      ctl.innerHTML = ''; card.classList.remove('flip'); top.style.visibility = '';
+      const faceOf = t => SIDE[t === c ? face : 1 - face];
+      say2(who(0) + ': ' + faceOf(0) + '\n' + who(1) + ': ' + faceOf(1));
+      NS.sfx('pow');
+      const res = Math.random() < 0.5 ? 0 : 1, win = res === face ? c : 1 - c;
+      if (!(await spin(wrap, coinEl, sd, res))) return null;
+      NS.sfx('win'); card.classList.remove('t0', 't1'); card.classList.add('t' + win);
+      say2(SIDE[res] + '!\n' + who(win) + ' đi trước!');
+      if (!(await wait(calm ? 1500 : 2400))) return null;
+      setFull(null); return win;
+    };
+
     const ui = {
-      dead: () => sh.dead, timeUp: () => clock.up,
+      dead: () => sh.dead, timeUp: () => clock.up, toss,
       updated: S => { if (!sh.dead) upd(S); },
       event: async (k, d, S) => { if (k !== 'place' && k !== 'miss') NS.vibe(20); if (FX[k]) await FX[k](d, S); if (['destroy', 'block', 'shield', 'strike'].includes(k)) await wait(700); if (k === 'destroy') boxBlast = false; if (!['card', 'second', 'flip'].includes(k)) V.picked = []; },
       draft: async () => {
@@ -629,7 +686,7 @@ NS.games.push({
         await reveal(d); return d;
       },
       changeCards: async (t, r, S) => {
-        V.pick = null; V.dim = false; ST = S; clearLayer();
+        V.pick = null; V.dim = false; ST = S; clearLayer(); sh.setInfo('Trước hiệp ' + r + '/' + ROUNDS);
         const what = r >= 4 ? 'Hồi lá' : 'Đổi bài';
         if (r >= 4 && S.decks[t].every(id => T.leftOf(S, t, id))) { await banner(1800, who(t), 'turn t' + t, 'Chưa có lá nào hết lượt, không cần hồi'); return null; }
         if (turnMode) await handover(t, what + ' trước hiệp ' + r + '.'); else await cover(t, false, what + ' trước hiệp ' + r + '. Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶');
@@ -641,7 +698,6 @@ NS.games.push({
       roundStart: async (r, first, S) => {
         V.scene = r - 1; V.skin = [SKINS[r - 1], SKINS[r - 1]]; V.newScene = true; if (NS.synth) NS.synth.select(r - 1); V.win = null; V.board = T.newBoard(); V.locks = []; V.forts = []; V.boxes = []; boxBlast = false; turnOf = -1; ST = S; upd(S); sh.setActive(-1); [0, 1].forEach(t => say(t)); clock.round = r; label(RULE.roundMs);
         await banner(r >= 4 ? 2300 : 1500, 'HIỆP ' + r, 'round', A.THEME[V.scene].name + (r === 4 ? ' · ô bí mật' : r === 5 ? ' · chung kết' : '')); if (sh.dead) return;
-        if (r === 1) { let el; both(() => { const e = h('div', { class: 'tban round' }, h('small', {}, 'Ai đi trước?'), h('b', { class: 'toss' })); el = (el || []).concat(e.lastChild); return e; }, 'ban'); const n = calm ? 1 : 10 + first; for (let i = first ? (n % 2 ? 0 : 1) : (n % 2 ? 1 : 0), k = 0; k < n; k++, i = 1 - i) { el.forEach(x => { x.textContent = who(i); }); NS.sfx('tick'); if (!(await wait(70 + k * 14))) return; } el.forEach(x => { x.textContent = who(first); }); NS.sfx('ok'); if (!(await wait(700))) return; clearLayer(); }
         await banner(900, who(first) + ' đi trước!', 'turn t' + first); startClock(r);
       },
       turnStart: async t => { turnOf = t; sh.setActive(t); NS.sfx('tick'); [0, 1].forEach(i => panel[i].el.classList.toggle('on', i === t)); idle(1 - t); redraw(); await handover(t, 'Đến lượt của bạn.'); },
@@ -710,7 +766,7 @@ NS.games.push({
           if (confirmTap && pend !== i) { pend = i; NS.sfx('tick'); paint(); return; }
           pend = null;
           if (!sel) { end({ type: 'cell', cell: i }); return; }
-          got.push(i); const c = CARD[sel]; if (!secret) NS.sfx('tick'); if (got.length < c.pick.length) { paint(); return; }
+          got.push(i); const c = CARD[sel]; if (!secret) NS.sfx('tick'); if (got.length < T.picks(S, t, sel, got).length) { paint(); return; }
           const a = { type: 'card', card: sel, targets: got.slice() };
           if (secret) { done = true; tm.stop(); stop(); await cover(t, true, 'Đã chọn xong ô đặt bẫy. Trả lời đúng thì bẫy mới được úp.', 'Vào câu hỏi ▶'); if (sh.dead) return; done = false; }
           end(a);
@@ -746,7 +802,7 @@ NS.games.push({
       },
       offerCards,
       /* cấm – chọn là màn chung, máy chuyền qua lại mà không ghi nhận: quên người đang cầm để lá "át" luôn nhắc đưa máy */
-      draftMove: (t, d) => { if (turnMode) holder = -1; return draftStep(t, d); },
+      draftMove: (t, d) => { if (turnMode) holder = -1; sh.setInfo('Hiệp ' + ROUNDS + '/' + ROUNDS + ' · cấm – chọn'); return draftStep(t, d); },
       pickAce: async (t, hand) => {
         if (turnMode) await handover(t, 'Chọn kín lá "át" của bạn.'); else await cover(t, false, 'Chọn kín lá "át". Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶'); if (sh.dead) return hand[0];
         const x = await acePick(t, hand); if (sh.dead) return x;

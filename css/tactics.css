@@ -201,8 +201,6 @@
 .titem{height:84px;flex:none;display:flex;align-items:center;justify-content:center;gap:12px;border-bottom:2px solid #2c3458;color:#b8ffd0}
 .titem i{font-style:normal;font-size:44px}.titem b{font-weight:400;font-size:28px}.titem.bad{color:#ff9aa4}.titem.hit{background:#ffd85c38}
 .treelnote{max-width:92%;text-align:center}
-.tcoin b{display:block}.coin{width:96px;height:96px;font-size:56px;margin:12px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4b0,#e8ac2c 60%,#946018);display:flex;align-items:center;justify-content:center;animation:tcoin 1.4s cubic-bezier(.2,.7,.3,1)}
-@keyframes tcoin{from{transform:translateY(-60px) rotateY(1800deg)}to{transform:none}}
 .tcard u.ace,.tnum u.ace{background:#8c1c3c;color:#fff}
 .port .tdraft.tsel{--gw:clamp(64px,min(13.2vw,8.4vh),108px)}
 .tsel .tgroup h3{margin-bottom:3px}.tsel .tdinfo.tdmore{min-height:0;padding-top:4px;padding-bottom:4px}
@@ -248,4 +246,42 @@
 @media (max-width:680px){
   .tcol{min-width:0}.tchange .tcol .tbtns{flex-direction:column;gap:3px}.tac .tchange .tbtns button{font-size:16px;padding:3px 4px;min-height:36px}
   .port .tdraft.tsel{--gw:clamp(60px,min(13vw,8vh),90px)}
+}
+
+/* tung xu đầu trận: xu 3D hai mặt */
+.tcov.tcoin{--cs:clamp(96px,min(28vw,22vh),170px);width:min(620px,94%);perspective:900px}
+.tcstage{position:relative;height:calc(var(--cs) * 2.25);transform-style:preserve-3d}
+.tcw,.tc3{position:absolute;width:var(--cs);height:var(--cs);transform-style:preserve-3d}
+.tcw{left:calc(50% - var(--cs) / 2);bottom:14px}
+.tcf{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tcf.f0{transform:translateZ(6px)}.tcf.f1{transform:rotateX(180deg) translateZ(6px)}
+.tce{position:absolute;inset:1px;border-radius:50%}
+.tcsh{position:absolute;left:calc(50% - var(--cs) * .45);bottom:2px;width:calc(var(--cs) * .9);height:14px;border-radius:50%;background:#000;opacity:.5}
+.tcoin p.big{font-size:clamp(20px,4.4vw,30px);white-space:pre-line;min-height:1.3em}
+.tcoin .tynb{min-height:64px;flex-wrap:wrap}
+.tcpick{display:flex;align-items:center;gap:10px;font-size:24px}.tcpick img{width:44px;height:44px}
+@media (max-height:680px){.tcov.tcoin{--cs:92px;padding:8px 20px}.tcoin p.big{font-size:22px;margin:4px 0}.tcoin .tynb{min-height:52px;margin:0}.tcpick{font-size:20px;min-height:44px}.tcpick img{width:32px;height:32px}}
+
+/* màn chọn bài: không phần nào được bóp lại rồi đè lên nhau; chữ giải thích và nút chốt luôn đủ chỗ */
+.tdraft>*{flex-shrink:0}
+.tsel .tdcard img{aspect-ratio:2/3}
+.tsel .tdinfo.tdmore,.land .tsel .tdinfo.tdmore{min-height:3.7em;font-size:clamp(15px,2vw,20px)}
+/* xếp 2 hàng: nhóm Đặt quân một hàng, các nhóm còn lại chung một hàng */
+.tsel .tgroup{order:2;padding:2px 6px 4px}.tsel .tgroup.g-place{order:0}.tsel .tgroup>div{gap:6px}
+.tsel .tgroups{gap:6px}.tsel .tgroups::after{content:'';order:1;flex-basis:100%;margin-top:-6px}
+.tsel.nocap .tgroup .tdcard small,.tsel.nocap .tdcard small{display:none}
+.tsel.tban-pick{gap:3px}.tsel.tban-pick h2{font-size:clamp(22px,3vw,30px)}
+/* màn ngang thấp (iPad mini…): thu gọn phần đầu và phần giải thích để dành chỗ cho lá bài */
+@media (max-height:780px){
+  .land .tdraft.tsel{gap:2px;padding-top:2px;padding-bottom:4px}
+  .land .tsel.tban-pick h2,.land .tdraft.tsel h2{font-size:22px}.land .tprog{font-size:13px}.land .tprog span{padding:0 8px}
+  .land .tban-pick .tnote{font-size:14px}.land .tban-pick .tnote:empty{display:none}
+  .land .thnd{padding:1px 8px}.land .thnd img,.land .thnd span{width:24px}.land .thnd b{font-size:15px}
+  .land .tsel .tgroup h3{font-size:14px;margin-bottom:2px}
+  .land .tsel .tdinfo.tdmore{min-height:2.6em;font-size:16px;padding-top:2px;padding-bottom:2px}
+  .land .tsel .tdbot>button{min-height:42px;font-size:22px}
+}
+@media (max-height:780px){
+  .land .tdraft.tchange{--sw:clamp(52px,11vh,84px);gap:2px;justify-content:safe center}.land .tchange .tgroups{--gw:clamp(44px,8.4vh,62px)}
+  .land .tchange .tdcard small{display:none}.land .tchange .tdinfo.tdmore{min-height:2.4em}.land .tchange .tstep{font-size:15px}
 }
