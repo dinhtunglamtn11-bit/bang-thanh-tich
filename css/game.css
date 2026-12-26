@@ -332,3 +332,9 @@ button.big{font-size:30px;padding:10px 28px;min-height:64px}
 .mctl{display:flex;flex-direction:column;gap:4px;align-items:stretch;margin:8px 0}
 .mctl input[type=range]{width:100%;height:36px}
 .rdetail{font-size:16px;opacity:.85}
+.gopt{display:flex;flex-direction:column;gap:6px}.gopt[hidden]{display:none}
+.gform h3{margin:12px 0 0;color:var(--cyan);font-size:24px;font-weight:400;border-bottom:3px solid #4c5cb0;text-align:left}
+.gnote{margin:0;font-size:19px;color:var(--grey);background:#0003;padding:6px 10px}
+.gpick{display:flex;gap:10px;flex-wrap:wrap}.gpick button{flex:1 1 180px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;padding:6px 8px;background:#5c5c78;color:var(--white)}
+.gpick b{font-weight:400;font-size:22px}.gpick small{font-size:16px}
+.gpick button.act{background:var(--green);color:var(--ink);box-shadow:0 0 0 3px var(--white)}

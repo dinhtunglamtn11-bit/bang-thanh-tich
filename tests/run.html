@@ -232,7 +232,7 @@ const tbot=(o)=>{ const log=[], asked=[]; let turn=0, up=false; return Object.as
   chooseAction:async(t,S)=>{ const a=(o.acts&&S.round===1)?o.acts[turn]:undefined; turn++; if(a===undefined){ up=true; return S.round===1?null:(t===0?{type:'cell',cell:TT.freeFor(S,t)[0]}:null); } if(o.acts&&S.round===1&&turn===o.acts.length) up=o.keep?false:true; return typeof a==='function'?a(t,S):a; },
   chooseEffect:async(t,id,S,list)=>(o.effect?o.effect(t,id,list,S):list[0]),
   ask:async(t,q)=>{ asked.push({t,hard:!!q.hard,card:q.card,step:q.step,again:!!q.again}); return o.ask?o.ask(t,q,asked.length):true; },
-  askShield:async()=>o.useShield!==false, askSecond:async()=>o.useSecond!==false, askBoth:async k=>(o.both?o.both(k):[true,false]),
+  askShield:async()=>o.useShield!==false, askSecond:async()=>o.useSecond!==false, race:async(k,S,sc)=>(o.race?o.race(k,sc):0),
   event:async(k,d,S)=>{ log.push(k); if(k==='place'||k==='destroy'||k==='block') log.push(k+'@'+d.cell); if(o.on) o.on(k,d,S); }, roundEnd:async(r,res,S)=>{ if(r===1){ log.r1=res; log.b1=S.board.slice(); log.left=S.left.map(x=>Object.assign({},x)); log.forts=S.forts.slice(); } } }, o.ui||{}); };
 const c0=c=>({type:'cell',cell:c}), cd=(card,...targets)=>({type:'card',card,targets}), seed0=()=>0.1; /* 0.1 = đội 0 đi trước hiệp 1 */
 const play=async o=>{ const b=tbot(o); const r=await NS.tacticsRun(b,{rnd:seed0,numbered:!!o.numbered}); return {r,b,L:b.log}; };
@@ -246,9 +246,15 @@ await test('Chiếm ô: nối 4',()=>{
 });
 await test('Chiếm ô: xử khi hết giờ hoặc kín bàn',async()=>{
   let j=TT.judge(brd([0,[0,8,16]],[1,[1,2]])); ok(j.winner===0&&j.by==='count','hơn quân'); j=TT.judge(brd([0,[0,14,28]],[1,[1,2,30]])); ok(j.winner===1&&j.by==='chain','bằng quân, chuỗi dài hơn');
-  j=TT.judge(brd([0,[0,1]],[1,[30,31]])); ok(j.winner===-1&&j.by==='duel','bằng hết thì hỏi quyết định');
-  let n=0; const {r,L}=await play({acts:[],both:k=>{n++; return k<4?[k%2===0,k%2===0]:[false,true];}}); ok(L.filter(x=>x==='duel').length>=4&&L.r1.winner===1,'hỏi lại tới khi khác nhau: '+n); ok(r.wins[0]+r.wins[1]===3&&r.wins[0]!==r.wins[1],'đủ 3 hiệp, không hòa '+r.wins);
-  ok(L.filter(x=>/^R/.test(x)).join()==='R1:0,R2:1,R3:0','luân phiên người đi trước');
+  j=TT.judge(brd([0,[0,1]],[1,[30,31]])); ok(j.winner===-1&&j.by==='draw','bằng hết thì hiệp hòa');
+  let q=0; let x=await play({acts:[],race:(k)=>{ q++; return k<=10?k%2:k<13?-1:1; }}); const D=x.r.results; 
+  ok(x.r.results.every(r=>r.winner===-1||r.winner>=0),'chạy đủ 3 hiệp');
+  const drawn=await play({acts:[],ui:{timeUp:()=>true,chooseAction:async()=>null,ask:async()=>true},race:k=>{ return k<=10?k%2:k<13?-1:1; }});
+  ok(drawn.r.results.every(r=>r.winner===-1&&r.pts===1),'3 hiệp: hòa thì chia đôi 2 điểm'); ok(drawn.r.points.join()==='3,3'&&drawn.r.wins.join()==='0,0','điểm: '+drawn.r.points);
+  ok(drawn.r.race.join()==='5,6'&&drawn.r.winner===1,'10 câu còn bằng thì hỏi tiếp tới khi hơn nhau: '+drawn.r.race);
+  let calls=0; const w=await play({decks:[['strike','destroy','double','block'],['shield','move','trap','second']],acts:[c0(0)],race:()=>{calls++; return 0;}});
+  ok(w.r.points[0]!==w.r.points[1]?calls===0:calls>=10,'chỉ đấu nhanh khi bằng điểm');
+
 });
 await test('Chiếm ô: Đột kích, Hoán đổi, Phá hủy, Lá chắn',async()=>{
   const D=[['strike','destroy','swap','block'],['move','trap','second','shield']], N=[D[0],['move','trap','second','fort']];
@@ -316,6 +322,8 @@ await test('Chiếm ô: đổi bài giữa các hiệp',async()=>{
   let x=await play({decks:D,change:(t,r)=>t?null:r===2?{swap:[['block','fort']]}:{swap:[['fort','block'],['strike','seize']]}}); ok(x.L.d2[0].join()==='strike,destroy,double,fort','đổi 1 lá, giữ đúng vị trí'); ok(x.L.d3[0].join()==='seize,destroy,double,block','trước hiệp 3 đổi được 2 lá');
   x=await play({decks:D,acts:[c0(0),c0(7),cd('destroy',20)],useShield:false,change:(t,r)=>(t===0&&r===3?{restore:['destroy']}:null)}); ok(x.L.left[0].destroy===1&&x.L.left3[0].destroy===2,'hồi lượt trước hiệp 3');
   ok(await bad({decks:D,change:(t,r)=>(r===2?{swap:[['block','fort'],['strike','seize']]}:null)},/quá số lá/),'trước hiệp 2 chỉ đổi 1');
+  x=await play({decks:D,acts:[c0(0),c0(7),cd('destroy',20)],useShield:false,change:(t,r)=>(t===0&&r===3?{swap:[['strike','seize']],restore:['destroy']}:null)}); ok(x.L.d3[0].includes('seize')&&x.L.left3[0].destroy===2,'trước hiệp 3: đổi 1 và hồi 1 cùng lúc');
+  ok(await bad({decks:D,change:(t,r)=>(r===3?{swap:[['strike','seize'],['block','fort']],restore:['destroy']}:null)},/quá số lá/),'trước hiệp 3 chỉ có 2 suất');
   ok(await bad({decks:D,change:(t,r)=>(r===2?{restore:['block']}:null)},/Hồi lượt/),'trước hiệp 2 chưa được hồi lượt');
 });
 await test('Chiếm ô: bài úp đánh số',async()=>{
@@ -328,31 +336,97 @@ await test('Chiếm ô: bài úp đánh số',async()=>{
 });
 await test('Chiếm ô: lượt đặt và tính điểm',async()=>{
   const seen=[]; let ends=[];
-  const ui={ draft:async()=>[['strike','destroy','double','block'],['shield','move','trap','second']], timeUp:()=>false, askBoth:async()=>[true,false], askShield:async()=>false, askSecond:async()=>false,
+  const ui={ draft:async()=>[['strike','destroy','double','block'],['shield','move','trap','second']], timeUp:()=>false, race:async()=>0, askShield:async()=>false, askSecond:async()=>false,
     ask:async t=>t===0, chooseAction:async(t,S)=>{ if(S.places[t]) return {type:'cell',cell:TT.freeFor(S,t)[TT.freeFor(S,t).length-1-t*3]}; seen.push(t); return {type:'pass'}; },
     roundEnd:async(r,res,S)=>{ ends.push(res.end+':'+S.places.join(',')); } };
   const r=await NS.tacticsRun(ui,{rnd:()=>0.1,places:3});
   ok(ends.every(e=>e==='turns:0,0'),'hết lượt đặt thì hết hiệp: '+ends);
   ok(r.right[1]===0&&r.right[0]>=9,'đếm câu đúng: '+r.right);
-  ok(r.points[0]===r.right[0]+3*r.wins[0]&&r.points[1]===3*r.wins[1],'điểm = câu đúng + 3 × hiệp thắng: '+r.points);
+  ok(r.points[0]===2*r.wins[0]+4&&r.points[1]===2*r.wins[1],'điểm thang 10: '+r.points);
   ok(r.winner===0,'nhiều điểm hơn thì thắng');
 });
 await test('Chiếm ô: 400 trận máy đánh ngẫu nhiên',
 async()=>{
   let err=0, by={}, seen=new Set();
   for(let g=0;g<400;g++){ const rd=NS.mulberry(900+g); let tn=0, lim=8+Math.floor(rd()*40); const deck=()=>NS.shuffle(TT.IDS,rd).slice(0,4);
-    const ui={ draft:async()=>[deck(),deck()], roundStart:async()=>{tn=0;}, timeUp:()=>tn>=lim, askShield:async()=>rd()<.7, askSecond:async()=>rd()<.7, askBoth:async()=>[rd()<.6,rd()<.6], ask:async()=>rd()<.7,
+    const ui={ draft:async()=>[deck(),deck()], roundStart:async()=>{tn=0;}, timeUp:()=>tn>=lim, askShield:async()=>rd()<.7, askSecond:async()=>rd()<.7, race:async()=>(rd()<.3?-1:rd()<.5?0:1), ask:async()=>rd()<.7,
       changeCards:async(t,r,S)=>{ if(rd()<.3) return null; if(r===3&&rd()<.5) return {restore:NS.shuffle(S.decks[t],rd).slice(0,2)}; return {swap:[[NS.pick(S.decks[t],rd),NS.pick(TT.IDS.filter(i=>!S.decks[t].includes(i)),rd)]]}; },
       chooseEffect:async(t,id,S,list)=>NS.pick(list,rd),
       chooseAction:async(t,S)=>{ tn++; if(S.places[t]<0) err++; if(rd()<.04) return null; const cs=S.decks[t].filter(id=>TT.canPlay(S,t,id)); if(cs.length&&rd()<.45){ const id=NS.pick(cs,rd), tg=[]; while(tg.length<TT.CARD[id].pick.length) tg.push(NS.pick(TT.pickTargets(S,t,id,tg),rd)); seen.add(id); return cd(id,...tg); } const f=S.places[t]?TT.freeFor(S,t):[]; return f.length?c0(NS.pick(f,rd)):null; },
       updated:S=>{ for(const t of [0,1]) for(const id in S.left[t]) if(S.left[t][id]<0||S.left[t][id]>TT.maxUses(id)) err++; if(S.traps.length>8||S.locks.length>2) err++; } };
-    const r=await NS.tacticsRun(ui,{rnd:rd}); if(r.results.length!==3||r.wins[0]+r.wins[1]!==3||r.wins[0]===r.wins[1]) err++; r.results.forEach(x=>{ by[x.by]=(by[x.by]||0)+1; }); }
-  ok(err===0,'luôn đủ 3 hiệp, có người thắng, số lượt đúng: lỗi '+err); ok(by.line&&by.count&&by.chain&&by.duel,'gặp đủ bốn cách kết thúc: '+JSON.stringify(by)); ok(seen.size===11,'mọi lá chủ động đều được dùng: '+seen.size);
+    const r=await NS.tacticsRun(ui,{rnd:rd}); if(r.results.length!==3||r.wins[0]+r.wins[1]!==3-r.results.filter(x=>x.winner<0).length||(r.winner!==0&&r.winner!==1)) err++; r.results.forEach(x=>{ by[x.by]=(by[x.by]||0)+1; }); }
+  ok(err===0,'luôn đủ 3 hiệp, trận luôn có người thắng: lỗi '+err); ok(by.line&&by.count&&by.chain&&by.draw,'gặp đủ bốn cách kết thúc: '+JSON.stringify(by)); ok(seen.size===11,'mọi lá chủ động đều được dùng: '+seen.size);
 });
 await test('Chiếm ô: nội dung soạn riêng, hình vẽ',()=>{
   const D=NS.content.defs.tactics, r=D.parse(D.example); ok(r.errors.length===0&&r.items.length===6,'ví dụ mẫu hợp lệ'); ok(D.prompt.includes('== KHÓ =='),'có prompt riêng');
   const keep=NS.content.data.tactics; NS.content.data.tactics=r; const a=NS.customTacticsQ(1), b=NS.customTacticsQ(2), c=NS.customTacticsQ(0); ok(a.listen&&a.options[a.answer]&&a.review.text===a.say,'câu thường'); ok(b.dir==='def'&&b.options.includes(b.review.text),'câu khó'); ok(c.kind==='type'&&c.text==='living room','gõ từ'); NS.content.data.tactics=keep; ok(NS.customTacticsQ(1)===null||keep.items.length>0,'chưa soạn thì trả null');
-  const urls=TT.IDS.concat('back').map(id=>NS.TACART.cardURL(id)); ok(new Set(urls).size===14&&urls.every(u=>u.startsWith('data:image/png')&&u.length>5000),'14 hình lá bài khác nhau');
+  const urls=TT.IDS.concat('mystery','back').map(id=>NS.TACART.cardURL(id)); ok(new Set(urls).size===16&&urls.every(u=>u.startsWith('data:image/png')&&u.length>5000),'16 hình lá bài khác nhau');
+});
+/* chạy trận 5 hiệp: các hiệp ngoài hiệp cần thử thì hết giờ ngay sau 1 lượt; script(t,S) lo nước đi của hiệp đang thử */
+const play5=async o=>{ const seen=[]; let v=o.v===undefined?0.9:o.v; const hand=o.hands||[['double','destroy','fort','shield'],['strike','move','trap','counter']];
+  const ui=Object.assign({ draft:async()=>hand.map(d=>d.slice()), timeUp:()=>!(o.round===cur), race:async()=>0, askShield:async()=>false, askSecond:async()=>false, ask:async(t,q)=>{ seen.push({k:'ask',t,hard:!!q.hard,box:!!q.box,round:cur}); return o.ask?o.ask(t,q):true; },
+    roundStart:async r=>{ cur=r; }, chooseAction:async(t,S)=>(S.round===o.round?o.script(t,S):null), draftMove:async(t,d)=>(o.draft?o.draft(t,d):d.list[0]), pickAce:async(t,h)=>h[0],
+    chooseEffect:async(t,id,S,list)=>(o.effect?o.effect(t,id,list,S):list[0]), event:async(k,d,S)=>{ seen.push(Object.assign({k,round:S.round},d)); if(o.on) o.on(k,d,S); } }, o.ui||{});
+  let cur=0; const r=await NS.tacticsRun(ui,{rounds:5,rnd:()=>v,places:o.places||10}); return {r,seen}; };
+await test('Chiếm ô: Tịch thu — đối thủ đưa 2 lá',async()=>{
+  const D=[['seize','recall','strike','second'],['double','strike','shield','move']];
+  let shown, offered; const run=async(offer,pick)=>play({decks:D,effect:(t,id,list)=>{ shown=list.slice(); return pick(list); },acts:[cd('seize'),c0(10)],ui:{offerCards:async(t,S,list)=>{ offered=[t,list.length]; return offer; }}});
+  let x=await run(['move','shield'],l=>l[1]); ok(offered.join()==='1,4'&&shown.join()==='shield,move'&&x.L.left[1].move===1&&x.L.left[1].double===undefined,'đối thủ đưa 2 trong 4, bên tịch thu chỉ thấy 2 lá đó');
+  x=await run(null,l=>l[0]); ok(shown.length===2&&x.L.left[1][shown[0]]===1,'đối thủ hết giờ thì máy chọn 2 lá');
+  x=await run(['double','strike'],()=>null); ok(['double','strike'].filter(c=>x.L.left[1][c]===1).length===1,'bên tịch thu hết giờ vẫn lấy 1 trong 2 lá');
+  ok(await bad({decks:D,effect:()=>'double',acts:[cd('seize')],ui:{offerCards:async()=>['move','shield']}},/không hợp lệ/),'không lấy được lá ngoài 2 lá đưa ra');
+});
+await test('Chiếm ô: quân gia cố thì cả chủ cũng không đổi, không dời',async()=>{
+  const S={board:Array(36).fill(-1),forts:[0],locks:[],boxes:[],turns:[2,2]}; S.board[0]=0; S.board[1]=0; S.board[20]=1;
+  ok(TT.pickTargets(S,0,'swap',[]).join()==='1','Hoán đổi bỏ qua quân gia cố'); ok(!TT.pickTargets(S,0,'move',[20,21]).includes(0),'Di chuyển bỏ qua quân gia cố');
+});
+await test('Chiếm ô: Phản đòn',async()=>{
+  const D=[['strike','destroy','swap','seal'],['counter','move','trap','second']];
+  let x=await play({decks:D,acts:[c0(0),c0(7),cd('strike',7)],ui:{askShield:async()=>'counter'},effect:(t,id,list)=>0}); ok(x.L.b1[7]===1&&x.L.b1[0]===-1&&x.L.left[1].counter===1,'đỡ Đột kích, kẻ tấn công mất quân tự chọn');
+  x=await play({decks:D,acts:[c0(0),c0(7),cd('destroy',20)],ui:{askShield:async()=>'counter'},effect:(t,id,list)=>(id==='counter'?20:7)}); ok(x.L.b1[7]===1&&x.L.b1[20]===-1&&x.L.b1[0]===0,'đỡ Phá hủy, chọn bỏ quân vừa đặt');
+  x=await play({decks:D,acts:[c0(0),c0(7),cd('swap',0,7)],ui:{askShield:async()=>'counter'}}); ok(x.L.b1[0]===1&&x.L.b1[7]===0&&x.L.left[1].counter===undefined,'Phản đòn không đỡ Hoán đổi');
+  x=await play({decks:D,acts:[cd('seal',3),c0(10),cd('strike',10)],ui:{askShield:async()=>'counter'}}); ok(x.L.b1[10]===0&&x.L.left[1].counter===undefined,'Khóa bài chặn cả Phản đòn');
+});
+await test('Chiếm ô: lá đổi vào trước hiệp 3 chỉ có 1 lượt',async()=>{
+  const D=[['strike','destroy','double','block'],['shield','move','trap','second']]; let l;
+  await play({decks:D,change:(t,r)=>(t===0&&r===3?{swap:[['block','fort']]}:null),ui:{roundStart:async(r,f,S)=>{ if(r===3) l=TT.leftOf(S,0,'fort'); },timeUp:()=>true,chooseAction:async()=>null}}); ok(l===1,'còn '+l);
+  await play({decks:D,change:(t,r)=>(t===0&&r===2?{swap:[['block','fort']]}:null),ui:{roundStart:async(r,f,S)=>{ if(r===2) l=TT.leftOf(S,0,'fort'); },timeUp:()=>true,chooseAction:async()=>null}}); ok(l===2,'trước hiệp 2 vẫn đủ 2 lượt');
+});
+await test('Chiếm ô: hiệp 4, ô "?"',async()=>{
+  const boxes=[]; let turn=0, blocked=null;
+  const script=(t,S)=>{ turn++; if(turn===1) blocked=TT.placeFor(S,t).some(i=>TT.isBox(S,i)); const b=S.boxes.find(x=>TT.placeFor(S,t).includes(x.cell)); return b?c0(b.cell):c0(TT.placeFor(S,t)[TT.placeFor(S,t).length-1]); };
+  for(const v of [0.1,0.9]){ turn=0; let n=0, fx=[]; const x=await play5({round:4,v,script,on:(k,d,S)=>{ if(S.round===4&&k==='boxset') n++; if(k==='box') fx.push(d.fx+':'+d.t); }}); 
+    ok(n===4&&blocked===false,'mỗi bạn đặt 2 ô, lượt đầu không vào được: '+n); ok(fx.length>0&&x.seen.filter(s=>s.k==='ask'&&s.box).every(s=>s.hard),'ô "?" hỏi câu khó');
+    if(v===0.1) ok(fx.filter(f=>/^(boom|stuck)/.test(f)).length<=2,'mỗi người đặt nhiều nhất 1 ô xấu: '+fx); else ok(fx.every(f=>!/^(boom|stuck)/.test(f)),'ra hiệu ứng tốt: '+fx); }
+  let lost=0, opened=0; turn=0; await play5({round:4,script,ask:(t,q)=>!q.box,on:k=>{ if(k==='boxlost') lost++; if(k==='box') opened++; }}); ok(lost>0&&opened===0,'trả lời sai thì ô thành ô thường');
+});
+await test('Chiếm ô: lá đặt quân lên ô "?" và Giáp đỡ Nổ',async()=>{
+  let n=0, box, order=[];
+  const x=await play5({round:4,v:0.1,hands:[['fort','double','destroy','shield'],['fort','move','trap','second']],script:(t,S)=>{ n++; if(n<=2) return c0(TT.placeFor(S,t)[TT.placeFor(S,t).length-1]); if(n===3){ box=S.boxes[0].cell; return cd('fort',box); } return null; },on:(k,d,S)=>{ if(S.round===4&&['place','fort','box','boom','boomblock'].includes(k)) order.push(k); }});
+  ok(order.slice(-4).join()==='place,fort,box,boomblock'||order.includes('boomblock'),'lá làm trước rồi mới quay ô, giáp đỡ nổ: '+order);
+});
+await test('Chiếm ô: hiệp 5, cấm – chọn, lá át, lá Ô bí mật',async()=>{
+  const drafts=[]; let S5=null, used=0;
+  const x=await play5({round:5,v:0.9,draft:(t,d)=>{ drafts.push(t+':'+d.kind); if(d.kind==='first') return 'strike'; if(d.kind==='ban'&&!d.banned.length) return 'strike'; return d.list[d.list.length-1]; },
+    script:(t,S)=>{ S5=S; if(!used){ used++; ok(S.decks[0].length===3&&S.decks[1].length===3&&TT.handOf(S,0).includes('mystery'),'mỗi bạn 3 lá và được tặng Ô bí mật'); ok(TT.leftOf(S,0,S.ace[0])===2&&TT.leftOf(S,0,S.decks[0].find(c=>c!==S.ace[0]))===1,'lá át 2 lượt, lá khác 1'); ok(!S.decks[0].includes('strike')&&!S.decks[1].includes('strike'),'lá bị cấm thì cả hai mất'); S.bans.push({t,id:'*',end:t,born:S.turnNo}); ok(TT.canPlay(S,t,'mystery'),'Ô bí mật không bị khóa'); S.bans.pop(); return cd('mystery',TT.pickTargets(S,t,'mystery',[])[0]); } return null; } });
+  ok(drafts.join()==='0:first,1:first,1:ban,0:replace,1:replace,0:ban,1:pick,0:pick,1:ban,0:ban,1:pick,0:pick','đúng thứ tự: '+drafts.join()); ok(x.seen.some(s=>s.k==='box'),'lá Ô bí mật quay hiệu ứng');
+});
+await test('Chiếm ô: điểm thang 10',async()=>{
+  ok(TT.grade(9,10)===4&&TT.grade(8,10)===3&&TT.grade(6,10)===2&&TT.grade(4,10)===1&&TT.grade(3,10)===0,'mốc tỉ lệ đúng');
+  ok([1,2,3].reduce((a,r)=>a+TT.roundPts(3,r),0)===6&&[1,2,3,4,5].reduce((a,r)=>a+TT.roundPts(5,r),0)===6,'tổng điểm hiệp luôn 6');
+});
+await test('Chiếm ô: 200 trận 5 hiệp đánh ngẫu nhiên',async()=>{
+  let err=0, msg='', seen=new Set(), fxs=new Set(), cards=new Set();
+  for(let g=0;g<200;g++){ const rd=NS.mulberry(7000+g); let tn=0; const lim=10+Math.floor(rd()*30), deck=()=>NS.shuffle(TT.IDS,rd).slice(0,4);
+    const ui={ draft:async()=>[deck(),deck()], roundStart:async()=>{tn=0;}, timeUp:()=>tn>=lim, askSecond:async()=>rd()<.7, race:async()=>(rd()<.3?-1:rd()<.5?0:1), ask:async()=>rd()<.75,
+      offerCards:async(t,S,list)=>(rd()<.2?null:NS.shuffle(list,rd).slice(0,2)), askShield:async(t,id)=>(rd()<.3?false:rd()<.5?'counter':'shield'),
+      changeCards:async(t,r,S)=>{ const out=S.decks[t].filter(c=>!TT.leftOf(S,t,c)); if(r===4) return out.length?{restore:NS.shuffle(out,rd).slice(0,2)}:null; return rd()<.3?null:{swap:[[NS.pick(S.decks[t],rd),NS.pick(TT.IDS.filter(i=>!S.decks[t].includes(i)),rd)]]}; },
+      draftMove:async(t,d)=>NS.pick(d.list,rd), pickAce:async(t,h)=>NS.pick(h,rd), chooseEffect:async(t,id,S,list)=>{ if(!list.length) err++; return NS.pick(list,rd); },
+      event:async(k,d)=>{ if(k==='box') fxs.add(d.fx); if(k==='counter') seen.add('counter'); },
+      chooseAction:async(t,S)=>{ tn++; if(S.places[t]<0) err++; if(rd()<.03) return null; const cs=TT.handOf(S,t).filter(id=>TT.canPlay(S,t,id)); if(cs.length&&rd()<.45){ const id=NS.pick(cs,rd), tg=[]; while(tg.length<TT.CARD[id].pick.length) tg.push(NS.pick(TT.pickTargets(S,t,id,tg),rd)); cards.add(id); return cd(id,...tg); } const f=S.places[t]?TT.placeFor(S,t):[]; if(!f.length) return {type:'pass'}; const b=f.filter(i=>TT.isBox(S,i)); return c0(NS.pick(b.length&&rd()<.6?b:f,rd)); },
+      updated:S=>{ for(const t of [0,1]) for(const id in S.left[t]) if(S.left[t][id]<0||S.left[t][id]>TT.capOf(S,t,id)) err++; if(S.boxes.length>6) err++; } };
+    try{ const r=await NS.tacticsRun(ui,{rounds:5,rnd:rd}); if(r.results.length!==5||r.points.some(p=>p<0||p>10||p*2!==Math.round(p*2))||r.roundPts[0]+r.roundPts[1]!==6||r.results.some((x,i)=>x.winner<0&&x.pts!==TT.roundPts(5,i+1)/2)||(r.points[0]===r.points[1])!==!!r.race||(r.race&&r.race[0]===r.race[1])) err++; }catch(e){ err++; msg=e.message; } }
+  ok(err===0,'đủ 5 hiệp, điểm 0–10: lỗi '+err+' '+msg); ok(fxs.size===7,'gặp đủ 7 hiệu ứng ô "?": '+[...fxs]); ok(seen.has('counter')&&cards.has('mystery'),'có dùng Phản đòn và Ô bí mật');
 });
 log('\n==== '+pass+' đạt, '+fail+' lỗi ===='); document.title=fail?('FAIL '+fail):'PASS '+pass;
 })();

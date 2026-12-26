@@ -69,10 +69,21 @@ NS.refreshGameMenu = () => { NS.refreshTeams(); if (root && root.querySelector('
 
 function startDialog(g) {
   const saved = NS.LS.get('pg-opt-' + g.id, {}), opt = {};
-  g.options.forEach(o => { opt[o.key] = saved[o.key] !== undefined ? saved[o.key] : o.def; });
-  const body = h('div', { class: 'gform' }), sels = {};
+  g.options.forEach(o => { if (o.key) opt[o.key] = saved[o.key] !== undefined ? saved[o.key] : o.def; });
+  const form = h('div', { class: 'gform' }), sels = {}, conds = [];
+  /* mục có show(opt) chỉ hiện khi hợp với lựa chọn hiện tại */
+  const sync = () => conds.forEach(([box, show]) => { box.hidden = !show(opt); });
+  form.addEventListener('change', sync);
   g.options.forEach(o => {
-    if (o.type === 'select') { const el = select(o.choices, opt[o.key], v => { opt[o.key] = isNaN(+v) ? v : +v; }); sels[o.key] = el; body.append(h('label', {}, o.label), el); }
+    const body = h('div', { class: 'gopt' }); form.append(body); if (o.show) conds.push([body, o.show]);
+    if (o.type === 'head') body.append(h('h3', {}, o.label));
+    else if (o.type === 'note') body.append(h('p', { class: 'gnote' }, o.label));
+    else if (o.type === 'cards') { /* vài lựa chọn bày thành nút to, mỗi nút kèm giải thích */
+      const btns = o.choices.map(([v, name, text]) => h('button', { type: 'button', 'data-v': v, onclick: () => { opt[o.key] = v; paint(); sync(); } }, h('b', {}, name), text ? h('small', {}, text) : null));
+      const paint = () => btns.forEach((b, i) => { const on = o.choices[i][0] === opt[o.key]; b.classList.toggle('act', on); b.setAttribute('aria-pressed', on); });
+      paint(); if (o.label) body.append(h('label', {}, o.label)); body.append(h('div', { class: 'gpick' }, btns));
+    }
+    else if (o.type === 'select') { const el = select(o.choices, opt[o.key], v => { opt[o.key] = isNaN(+v) ? v : +v; }); sels[o.key] = el; body.append(h('label', {}, o.label), el); }
     else if (o.type === 'toggle') body.append(toggle(o.label, opt[o.key], v => { opt[o.key] = v; }));
     else if (o.type === 'number') {
       /* số tự nhập: ra ngoài khoảng thì kéo về giới hạn khi rời ô */
@@ -91,7 +102,8 @@ function startDialog(g) {
   const guideBtn = g.guide || g.guideNode ? h('button', { type: 'button', onclick: () => (g.guideNode ? modal('📖 Hướng dẫn — ' + g.name, g.guideNode()) : guideDialog(opt.map)) }, g.guideNode ? '📖 Luật chơi và các lá bài' : '📖 Hướng dẫn ký hiệu') : null;
   const cdef = NS.content && NS.content.defs[g.id], cn = cdef ? NS.content.items(g.id).length : 0;
   const contentBox = cdef && cdef.parse ? h('div', { class: 'gcontent' }, h('div', {}, cn ? '✍ Có ' + cn + ' ' + cdef.unit + ' do bạn soạn cho game này.' : '✍ Chưa có nội dung soạn riêng: game dùng kho từ vựng.'), cn ? toggle('Dùng nội dung soạn riêng', NS.content.on(g.id), v => NS.content.setOn(g.id, v)) : null, h('button', { class: 'small', type: 'button', onclick: () => NS.contentDialog(g.id) }, '📝 Soạn / sửa nội dung cho game này')) : null;
-  const m = modal(g.icon + ' ' + g.name, h('div', {}, h('p', {}, g.desc), contentBox, body, h('div', { class: 'rbtns' }, guideBtn, h('button', { class: 'green', type: 'button', onclick: () => { NS.LS.set('pg-opt-' + g.id, opt); m.remove(); launch(g, opt); } }, '▶ BẮT ĐẦU'))));
+  sync();
+  const m = modal(g.icon + ' ' + g.name, h('div', {}, h('p', {}, g.desc), contentBox, form, h('div', { class: 'rbtns' }, guideBtn, h('button', { class: 'green', type: 'button', onclick: () => { NS.LS.set('pg-opt-' + g.id, opt); m.remove(); launch(g, opt); } }, '▶ BẮT ĐẦU'))));
 }
 function launch(g, opt) {
   NS.handUsed.clear();
