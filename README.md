@@ -3,7 +3,7 @@
 Một app web tĩnh, mở được bằng trình duyệt hoặc GitHub Pages, gồm hai mục:
 
 - **Quá trình học:** thanh tiến độ của hai học sinh, các mốc phần thưởng, đăng nhập Google để đồng bộ.
-- **Game:** 7 trò chơi từ vựng tiếng Anh cho hai đội thi đấu trên một tablet: Lật thẻ ghép cặp, Đảo chữ cái, Đua nghe và chọn, Ô chữ bí mật, Đấu trường từ vựng, Ghép chữ hai đầu, Chiếm Ô Chiến Thuật.
+- **Game:** 7 trò chơi từ vựng tiếng Anh cho hai đội thi đấu trên một tablet: Lật thẻ ghép cặp, Đảo chữ cái, Đua nghe và chọn, Ô chữ bí mật, Đấu trường từ vựng, Ghép chữ hai đầu, Đại Chiến Vương Quyền.
 
 ## Chạy
 
@@ -112,15 +112,15 @@ Cú pháp chung cũ (`Câu 1:`, `@bài:`...) vẫn còn ở nút "🧰 Cú pháp
 
 Đăng nhập Google (nút góc trên) trên cả hai thiết bị. Ngoài thành tích học sinh, giờ còn đồng bộ: nội dung soạn riêng của từng game, bộ từ vựng dán tay, câu hỏi cú pháp cũ, cài đặt chung và tùy chọn từng game. Gộp theo TỪNG mục (mỗi ô nội dung có thời điểm sửa riêng): mục nào sửa sau cùng thì thắng, máy nào chỉ có thêm mục mới thì mục đó được đưa lên và không làm mất nội dung của máy kia. Nút "🔄 Đồng bộ ngay" trong menu Game ép đồng bộ và báo kết quả; nút "💾 Sao lưu nội dung (file)" / "📂 Nhập sao lưu" chuyển nội dung sang máy khác bằng file khi cần; dòng trạng thái trong menu có ghi số bản để kiểm tra hai máy đã dùng cùng bản mới chưa. Không đồng bộ: nhạc bật/tắt, tab đang xem, thống kê từ hay sai, file `data/vocab.txt` (file này đi theo GitHub).
 
-## Chiếm Ô Chiến Thuật
+## Đại Chiến Vương Quyền
 
 Bàn 6×6, 2 bạn, chọn trận **3 hiệp hoặc 5 hiệp** (mỗi hiệp tối đa 4 phút, mỗi bạn 10 lượt đặt quân, tự nhập từ 3 đến 30; dùng lá không tốn lượt đặt). Đầu trận (và trước khi đấu hiệp 5) **tung xu Mặt Trời / Mặt Trăng**: hai bạn thay phiên nhau được chọn mặt, đoán trúng thì đi trước. Chọn ô, trả lời đúng thì đặt quân; nối 4 quân liền nhau là thắng hiệp. **Thang điểm 10:** 6 điểm thắng hiệp (3 hiệp: mỗi hiệp 2; 5 hiệp: hiệp 1–4 mỗi hiệp 1, hiệp 5 được 2) + 4 điểm theo tỉ lệ trả lời đúng (≥90%: 4, ≥75%: 3, ≥60%: 2, ≥40%: 1). Hết giờ hoặc kín bàn mà bằng quân, bằng chuỗi thì **hiệp hòa**, điểm của hiệp đó chia đôi cho hai bạn. Hết trận bằng điểm thì **đấu nhanh** 10 câu chung: ai đúng trước được điểm, bằng nữa thì hỏi tiếp. Mỗi bạn chọn 4 trong 14 lá (xếp theo nhóm); trong một hiệp mỗi lá chỉ dùng 1 lần, cả trận 2 lần (Tịch thu 3 lần). Quân cờ và khung cảnh cố định theo hiệp. Trước hiệp 2 đổi được 1 lá; trước hiệp 3 có 2 suất đổi hoặc hồi (lá đổi vào chỉ có 1 lượt); trước hiệp 4 chỉ hồi tối đa 2 lá đã hết lượt. **Hiệp 4 (Ô bí mật):** mỗi bạn đặt 2 ô "?", đặt quân vào thì trả lời câu khó rồi quay hiệu ứng tốt hoặc xấu. **Hiệp 5 (Cấm – chọn):** chọn lại 3 lá bằng cấm chọn công khai, mỗi lá 1 lượt, 1 lá "át" 2 lượt, thêm lá tặng Ô bí mật. Tịch thu: đối thủ tự đưa ra 2 lá, bên tịch thu lấy 1 trong 2. Chạm lá rồi bấm "Kích hoạt" mới dùng; lá có đặt quân thì đặt quân trước, hiệu ứng sau. Số giây chọn ô và trả lời tự nhập trong hộp bắt đầu; "Mỗi lượt một bạn cầm máy" để chuyền máy, chữ không xoay.
 
 - `js/tactics_rules.js`: luật, không dính giao diện. Đổi thời gian, số hiệp, số lần dùng lá ở `RULE` đầu file.
 - `js/tactics_art.js`: toàn bộ hình pixel vẽ bằng mã (15 lá, ô cờ, quân cờ, hố, 5 khung cảnh). Không có file ảnh ngoài.
 - `js/g_tactics.js`, `css/tactics.css`: giao diện và hiệu ứng.
-- Soạn câu riêng ở **Game → Soạn câu hỏi → Chiếm Ô Chiến Thuật** (mức VỪA = câu thường, KHÓ = câu khó). Chưa soạn thì lấy từ kho từ vựng.
+- Soạn câu riêng ở **Game → Soạn câu hỏi → Đại Chiến Vương Quyền** (mức VỪA = câu thường, KHÓ = câu khó). Chưa soạn thì lấy từ kho từ vựng.
 
-**Bài úp đánh số:** trong hộp bắt đầu của Chiếm Ô Chiến Thuật, chọn "Cách giữ bài → Bài úp đánh số". Lá nằm úp mang số 1–4, mỗi bạn tự nhớ số nào là lá gì, có 1–3 lần xem lại cả 4 lá trong 10 giây.
+**Bài úp đánh số:** trong hộp bắt đầu của Đại Chiến Vương Quyền, chọn "Cách giữ bài → Bài úp đánh số". Lá nằm úp mang số 1–4, mỗi bạn tự nhớ số nào là lá gì, có 1–3 lần xem lại cả 4 lá trong 10 giây.
 
-Chiếm Ô mặc định **trộn hai nguồn câu hỏi**: **ngữ pháp HK1** (`js/bank_e5.js`, hơn 1600 câu soạn theo đề cương lớp 5) và **kho từ vựng**. Muốn chỉ hỏi một bên thì chọn ở mục "Bộ câu hỏi"; câu giáo viên tự soạn cho Chiếm Ô vẫn được ưu tiên.
+Game này mặc định **trộn hai nguồn câu hỏi**: **ngữ pháp HK1** (`js/bank_e5.js`, hơn 1600 câu soạn theo đề cương lớp 5) và **kho từ vựng**. Muốn chỉ hỏi một bên thì chọn ở mục "Bộ câu hỏi"; câu giáo viên tự soạn cho Chiếm Ô vẫn được ưu tiên.

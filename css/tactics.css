@@ -307,3 +307,34 @@
 @media (max-height:700px){.tfull.duelv:not(.side) .tqbox{padding:4px 12px}.tfull.duelv:not(.side) .tq .tqs{font-size:19px;margin:0}.tfull.duelv:not(.side) .tq .aipa,.tfull.duelv:not(.side) .tq .adef{font-size:14px;margin:0}.tfull.duelv:not(.side) .tq .aqo{gap:6px;margin-top:4px}.tfull.duelv:not(.side) .tq .lopt{min-height:40px}.tfull.duelv:not(.side) .trnote{min-height:18px;margin:0;font-size:15px}}
 .tq .tcells{column-gap:22px}.tq .tword{display:flex;gap:4px}
 @media (max-height:700px){.tq.tqlong .lopt{min-height:40px;padding-top:4px;padding-bottom:4px;line-height:1.15}}
+
+/* ===== thẻ Chiếm Ô trong menu Game: khung hoàng gia ===== */
+.gcard.vip,.gcard.vip:hover{grid-column:1/-1;position:relative;overflow:hidden;isolation:isolate;min-height:230px;justify-content:center;padding:26px 300px 24px 34px;
+  background:
+    repeating-linear-gradient(45deg,#ffd85c14 0 2px,transparent 2px 22px),
+    repeating-linear-gradient(-45deg,#ffd85c14 0 2px,transparent 2px 22px),
+    radial-gradient(ellipse at 80% 50%,#8a2f9a 0,#4a1a6e 38%,#1d0f3a 78%);
+  border:4px solid #1a0b04;box-shadow:inset 0 0 0 4px #ffd85c,inset 0 0 0 8px #8a5a10,inset 0 0 0 10px #fff1b0,inset 0 0 44px #000a,6px 6px 0 var(--ink),0 0 26px #ffc83c80}
+.gcard.vip:hover{box-shadow:inset 0 0 0 4px #ffd85c,inset 0 0 0 8px #8a5a10,inset 0 0 0 10px #fff1b0,inset 0 0 44px #000a,6px 6px 0 var(--ink),0 0 40px #ffd85ccc}
+/* bốn viên đá quý ở góc */
+.gcard.vip::before{content:'';position:absolute;inset:14px;pointer-events:none;background:
+  conic-gradient(#fff 25%,#ff5c8a 0 50%,#8a1040 0 75%,#ff9ab8 0) 0 0/12px 12px,conic-gradient(#fff 25%,#ff5c8a 0 50%,#8a1040 0 75%,#ff9ab8 0) 100% 0/12px 12px,
+  conic-gradient(#fff 25%,#ff5c8a 0 50%,#8a1040 0 75%,#ff9ab8 0) 0 100%/12px 12px,conic-gradient(#fff 25%,#ff5c8a 0 50%,#8a1040 0 75%,#ff9ab8 0) 100% 100%/12px 12px;background-repeat:no-repeat}
+/* vệt sáng quét qua */
+.gcard.vip::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:90px;pointer-events:none;background:linear-gradient(90deg,transparent,#fff5,transparent);transform:translateX(-200px) skewX(-18deg);animation:vipshine 4.2s ease-in-out infinite;z-index:2}
+@keyframes vipshine{0%,35%{transform:translateX(-200px) skewX(-18deg)}75%,100%{transform:translateX(1400px) skewX(-18deg)}}
+.gcard.vip .gic{font-size:52px;filter:drop-shadow(0 0 8px #ffd85c)}
+.gcard.vip b{font-size:42px;color:#ffe27a;text-shadow:0 2px 0 #b9781a,0 4px 0 #5a3204,3px 6px 0 #000a}
+.gcard.vip small{font-size:22px;color:#fdf3d8;max-width:640px;line-height:1.2}
+.vipart{position:absolute;right:30px;top:0;bottom:0;width:250px;pointer-events:none}
+.vipfan img{position:absolute;top:calc(50% - 78px);left:80px;width:88px;image-rendering:pixelated;border-radius:6px;filter:drop-shadow(0 4px 0 #0008) drop-shadow(0 0 10px #ffd85c99);transform-origin:50% 120%}
+.vipfan img:nth-child(1){transform:rotate(-22deg) translateX(-30px)}
+.vipfan img:nth-child(2){transform:translateY(-4px);z-index:1}
+.vipfan img:nth-child(3){transform:rotate(22deg) translateX(30px)}
+@media (max-width:720px){.gcard.vip,.gcard.vip:hover{padding:200px 24px 22px}.vipart{left:0;right:0;width:auto;bottom:auto;height:195px}.vipfan img{left:calc(50% - 44px)}}
+/* ba lá nhấp nhô lần lượt như gợn sóng */
+.vipfan img{animation:vipwave 2.4s ease-in-out infinite}
+.vipfan img:nth-child(2){animation-delay:.25s}
+.vipfan img:nth-child(3){animation-delay:.5s}
+@keyframes vipwave{0%,60%,100%{translate:0 0}30%{translate:0 -16px}}
+@media (prefers-reduced-motion:reduce){.gcard.vip::after{animation:none;display:none}.vipfan img{animation:none}}

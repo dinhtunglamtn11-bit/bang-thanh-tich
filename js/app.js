@@ -34,6 +34,7 @@ function renderMenu() {
   const v = NS.vocab;
   const cards = h('div', { class: 'gcards' }, NS.games.map(g => {
     const c = h('button', { class: 'gcard', type: 'button' }, h('span', { class: 'gic' }, g.icon), h('b', {}, g.name), h('small', {}, g.desc));
+    if (g.vip) { c.classList.add('vip'); c.prepend(g.vip()); } /* game nổi bật: khung vàng và hình minh họa riêng */
     c.addEventListener('click', () => startDialog(g)); return c;
   }));
   const status = h('div', { class: 'gstatus' }, '📚 Từ vựng: ' + v.words.length + ' từ · ' + v.topics.length + ' chủ đề · nguồn: ' + v.source + ' · bản ' + NS.BUILD + ' · ' + ((document.getElementById('sync') && document.getElementById('sync').textContent) || '☁ chưa đăng nhập Google (nội dung chưa đồng bộ)') + (NS.hand.questions.length + NS.hand.cardSets.length + NS.hand.puzzles.length ? ' · ✍ ' + NS.hand.questions.length + ' câu, ' + NS.hand.cardSets.length + ' bộ thẻ, ' + NS.hand.puzzles.length + ' ô chữ soạn tay' : ''));
@@ -141,7 +142,7 @@ function settingsDialog() {
     toggle('📱 Chia đôi màn hình: hai bạn ngồi hai đầu tablet, mỗi bạn một nửa (nửa trên xoay ngược)', c.split, v => { c.split = v; save(); }),
     h('p', { class: 'note' }, 'Hình con vật đại diện lấy từ mục "Hình đại diện" của từng học sinh trong tab Quá trình học (nút ⚙ Cài đặt).'),
     NS.musicControls(),
-    h('button', { class: 'small', type: 'button', onclick: previewMusic }, '▶ Nghe thử nhạc Chiếm Ô (bài kế tiếp)'),
+    h('button', { class: 'small', type: 'button', onclick: previewMusic }, '▶ Nghe thử nhạc Đại Chiến Vương Quyền (bài kế tiếp)'),
     toggle('Âm thanh hiệu ứng', c.sound, v => { c.sound = v; save(); }), toggle('Rung khi chạm', c.vibrate, v => { c.vibrate = v; save(); }),
     toggle('Ưu tiên file âm thanh thu sẵn audio/<từ>.mp3', c.audioFiles, v => { c.audioFiles = v; save(); }),
     h('div', { class: 'rbtns' }, h('button', { class: 'small red', type: 'button', onclick: () => { NS.clearWrong(); NS.clearPuzzleUsed && NS.clearPuzzleUsed(); alert('Đã xóa thống kê từ hay sai và lịch sử ô chữ.'); } }, 'Xóa thống kê từ sai / lịch sử ô chữ')));

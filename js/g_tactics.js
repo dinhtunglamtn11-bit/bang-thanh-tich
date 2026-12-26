@@ -27,9 +27,10 @@ NS.tacticsGuide = function () {
 };
 
 NS.games.push({
-  id: 'tactics', name: 'Chiếm Ô Chiến Thuật', icon: '♟️', guideNode: () => NS.tacticsGuide(),
+  id: 'tactics', name: 'Đại Chiến Vương Quyền', icon: '👑', guideNode: () => NS.tacticsGuide(),
+  vip: () => h('span', { class: 'vipart', 'aria-hidden': 'true' }, h('span', { class: 'vipfan' }, ['trap', 'strike', 'shield'].map(id => h('img', { src: A.cardURL(id), alt: '' })))),
   /* điểm trận theo thang 10 */
-  desc: 'Trả lời đúng để chiếm ô, nối 4 quân liền nhau là thắng hiệp. Mỗi bạn chọn 4 lá chức năng: đột kích, đặt bẫy, phá hủy... 3 hoặc 5 hiệp!',
+  desc: 'Trả lời đúng để đóng quân, nối liền 4 quân là thắng hiệp. Mang theo những lá bài bí ẩn, bày chiến thuật của riêng bạn, tiến công và giành lấy ngôi vương!',
   options: [
     { type: 'head', label: '① Hai bạn chơi kiểu nào?' },
     { key: 'seat', type: 'cards', def: 'both', choices: [['both', '👫 Cùng nhìn màn hình', 'Ngồi đối diện hoặc cạnh nhau'], ['turn', '📲 Mỗi lượt một bạn cầm máy', 'Chuyền máy, chữ không xoay']] },
@@ -52,7 +53,7 @@ NS.games.push({
   start(ctx) {
     const o = ctx.opt;
     const openGuide = () => { const was = sh.paused; sh.paused = true; const close = () => { sh.closeOverlay(); if (was) sh.openPause(); else sh.paused = false; }; sh.overlay(h('div', { class: 'gdlg wide' }, h('h2', {}, '📖 Hướng dẫn'), NS.tacticsGuide(), h('button', { class: 'green', type: 'button', onclick: close }, '◀ Đã hiểu, quay lại'))); sh._backFn = close; };
-    const sh = NS.shell(ctx.root, { title: '♟️ Chiếm Ô Chiến Thuật', fullscreen: true, onRestart: ctx.restart, onExit: () => { NS.fullscreen.exit(); ctx.exit(); }, onGuide: openGuide, guideLabel: '📖 Luật chơi và các lá bài', synth: true });
+    const sh = NS.shell(ctx.root, { title: '👑 Đại Chiến Vương Quyền', fullscreen: true, onRestart: ctx.restart, onExit: () => { NS.fullscreen.exit(); ctx.exit(); }, onGuide: openGuide, guideLabel: '📖 Luật chơi và các lá bài', synth: true });
     const turnMode = o.seat === 'turn', numbered = !turnMode && o.deck === 'numbered', ROUNDS = +o.rounds === 5 ? 5 : 3;
     const chooseMs = (+o.choose || RULE.chooseMs / 1000) * 1000, confirmTap = o.confirm !== false;
     const normalMs = (+o.normal || RULE.normalMs / 1000) * 1000, hardMs = (+o.hard || RULE.hardMs / 1000) * 1000;

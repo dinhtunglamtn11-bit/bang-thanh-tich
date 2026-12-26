@@ -173,10 +173,10 @@ const DEFS = {
     prompt: PROMPT_HEAD + 'GAME: Đấu trường từ vựng (3 mức câu hỏi).\nCÚ PHÁP: chia mức bằng dòng riêng rồi mỗi dòng một câu.\n== DỄ ==  (học sinh gõ từ tiếng Anh)\nđáp án tiếng Anh | đề bài tiếng Việt\n== VỪA ==  (máy đọc từ, học sinh chọn nghĩa tiếng Việt)\ntừ để đọc | nghĩa đúng | nghĩa sai 1 | nghĩa sai 2 | nghĩa sai 3\n== KHÓ ==  (đọc mô tả tiếng Anh, chọn từ tiếng Anh)\nmô tả tiếng Anh đơn giản (không chứa chính từ đáp án) | từ đúng | từ sai 1 | từ sai 2 | từ sai 3\n(Ở VỪA và KHÓ đáp án đúng luôn ở vị trí thứ 2; đáp án sai cùng chủ đề; không lặp.)\n\nCHỦ ĐỀ: [ví dụ: Our homes]\nTỪ ĐƯỢC PHÉP DÙNG (nếu có): [dán danh sách từ]\nSỐ CÂU: [ví dụ: 8 DỄ, 8 VỪA, 8 KHÓ]'
   },
   tactics: {
-    icon: '♟️', name: 'Chiếm Ô Chiến Thuật', parse: parseArena, unit: 'câu',
+    icon: '👑', name: 'Đại Chiến Vương Quyền', parse: parseArena, unit: 'câu',
     syntax: ['Chia mức bằng dòng riêng: == VỪA ==, == KHÓ == (và == DỄ == nếu muốn học sinh gõ từ)', 'VỪA = câu thường, 15 giây (máy ĐỌC, chọn nghĩa): từ đọc | nghĩa đúng | sai 1 | sai 2 | sai 3', 'KHÓ = câu khó, 20 giây, dùng cho Đột kích, Phá hủy và câu quyết định: mô tả tiếng Anh | từ đúng | sai 1 | sai 2 | sai 3', 'DỄ = gõ từ (chỉ dùng khi chọn kiểu câu "Nhìn nghĩa, gõ từ"): đáp án tiếng Anh | đề bài tiếng Việt', 'Mức nào chưa soạn thì game lấy câu từ kho từ vựng. Một trận dùng khoảng 30–60 câu.'],
     example: '== VỪA ==\nbalcony | ban công | tầng hầm | gác mái | nhà để xe\nlamp | cái đèn | cái ghế | cái bàn | cái tủ\nmirror | cái gương | cái chăn | cái gối | cái rèm\n== KHÓ ==\na room where food is cooked | kitchen | bathroom | bedroom | balcony\na machine that keeps food cold | refrigerator | microwave | television | washing machine\n== DỄ ==\nliving room | phòng khách',
-    prompt: PROMPT_HEAD + 'GAME: Chiếm Ô Chiến Thuật (trả lời đúng để chiếm ô trên bàn cờ).\nCÚ PHÁP: chia mức bằng dòng riêng rồi mỗi dòng một câu.\n== VỪA ==  (câu thường, 15 giây: máy đọc từ, học sinh chọn nghĩa tiếng Việt)\ntừ để đọc | nghĩa đúng | nghĩa sai 1 | nghĩa sai 2 | nghĩa sai 3\n== KHÓ ==  (câu khó, 20 giây: đọc mô tả tiếng Anh NGẮN, chọn từ tiếng Anh)\nmô tả tiếng Anh đơn giản, tối đa 12 từ, không chứa từ đáp án | từ đúng | từ sai 1 | từ sai 2 | từ sai 3\n== DỄ ==  (chỉ cần khi muốn học sinh gõ từ)\nđáp án tiếng Anh | đề bài tiếng Việt\n(Ở VỪA và KHÓ đáp án đúng luôn ở vị trí thứ 2; đáp án sai cùng chủ đề; không lặp.)\n\nCHỦ ĐỀ: [ví dụ: Our homes]\nTỪ ĐƯỢC PHÉP DÙNG (nếu có): [dán danh sách từ]\nSỐ CÂU: [ví dụ: 30 VỪA, 12 KHÓ]'
+    prompt: PROMPT_HEAD + 'GAME: Đại Chiến Vương Quyền (trả lời đúng để chiếm ô trên bàn cờ).\nCÚ PHÁP: chia mức bằng dòng riêng rồi mỗi dòng một câu.\n== VỪA ==  (câu thường, 15 giây: máy đọc từ, học sinh chọn nghĩa tiếng Việt)\ntừ để đọc | nghĩa đúng | nghĩa sai 1 | nghĩa sai 2 | nghĩa sai 3\n== KHÓ ==  (câu khó, 20 giây: đọc mô tả tiếng Anh NGẮN, chọn từ tiếng Anh)\nmô tả tiếng Anh đơn giản, tối đa 12 từ, không chứa từ đáp án | từ đúng | từ sai 1 | từ sai 2 | từ sai 3\n== DỄ ==  (chỉ cần khi muốn học sinh gõ từ)\nđáp án tiếng Anh | đề bài tiếng Việt\n(Ở VỪA và KHÓ đáp án đúng luôn ở vị trí thứ 2; đáp án sai cùng chủ đề; không lặp.)\n\nCHỦ ĐỀ: [ví dụ: Our homes]\nTỪ ĐƯỢC PHÉP DÙNG (nếu có): [dán danh sách từ]\nSỐ CÂU: [ví dụ: 30 VỪA, 12 KHÓ]'
   },
   wordlink: {
     icon: '🔗', name: 'Ghép chữ hai đầu', parse: null, unit: '',
@@ -213,7 +213,7 @@ NS.customRaceQ = function () {
   if (!C.active('arena')) return null; const it = nextItem(NS.rand() < 0.5 ? 2 : 3) || nextItem(3) || nextItem(2); if (!it) return null;
   return mcOf(it, { stem: it.level === 2 ? 'Nghĩa của "' + it.head + '" là gì?' : 'Từ nào được miêu tả như sau?', sub: it.level === 3 ? '“' + it.head + '”' : '' });
 };
-/* ---------- Câu hỏi Chiếm Ô Chiến Thuật: lv 0 gõ từ (DỄ), 1 câu thường (VỪA), 2 câu khó (KHÓ) ---------- */
+/* ---------- Câu hỏi Đại Chiến Vương Quyền: lv 0 gõ từ (DỄ), 1 câu thường (VỪA), 2 câu khó (KHÓ) ---------- */
 let tBag = {}, tSrc = null;
 NS.customTacticsQ = function (lv) {
   if (!C.active('tactics')) return null; if (tSrc !== data.tactics) { tSrc = data.tactics; tBag = {}; } /* nội dung vừa sửa thì trộn lại */

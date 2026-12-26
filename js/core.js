@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-26 · Chiếm Ô: âm thanh riêng cho lá bài, ô bí mật và thông báo';
+NS.BUILD = '2026-12-26 · Đại Chiến Vương Quyền: tên mới, thẻ chọn game mới, lá bài gợn sóng';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {
