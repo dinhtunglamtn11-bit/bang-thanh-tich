@@ -285,3 +285,25 @@
   .land .tdraft.tchange{--sw:clamp(52px,11vh,84px);gap:2px;justify-content:safe center}.land .tchange .tgroups{--gw:clamp(44px,8.4vh,62px)}
   .land .tchange .tdcard small{display:none}.land .tchange .tdinfo.tdmore{min-height:2.4em}.land .tchange .tstep{font-size:15px}
 }
+
+/* Chữ giải thích dài: phông thường có sẵn trên máy, dấu tiếng Việt rõ (phông pixel chỉ giữ cho tiêu đề, số, nút) */
+.tac,.tfull{--read:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Arial,sans-serif}
+.tdinfo,.tdcard small,.thint,.tpmsg,.twhy,.tnote,.tgcard,.tcov p:not(.big){font-family:var(--read)}
+.tdinfo b,.tdinfo strong,.tdcard small strong,.thint b,.tpmsg b,.tpmsg strong,.twhy strong,.tnote b,.tgcard b,.tgcard strong{font-weight:700;text-shadow:none}
+.tsel .tdinfo.tdmore,.land .tsel .tdinfo.tdmore,.tdinfo.tdmore{font-size:clamp(14px,1.7vw,18px);line-height:1.35}
+.tsel .tdcard small,.tdcard small{font-size:clamp(11px,calc(var(--dw,var(--gw,90px))*.105),14px);line-height:1.2}
+.tseize .tnote{font-size:clamp(14px,2vw,18px)}
+.thint{font-size:13px;line-height:1.3}
+@media (max-height:780px){.land .tsel .tdinfo.tdmore,.land .tchange .tdinfo.tdmore{font-size:14px;line-height:1.3}}
+/* câu hỏi là cả câu văn: phông thường cho dễ đọc; câu dài (xếp câu) thu chữ lại */
+.tq .tqs,.tq .adef,.tq .aipa,.tq .lopt{font-family:var(--read)}
+.tq .tqs{font-size:clamp(20px,calc(var(--bs,600px)*.038),30px);line-height:1.25}
+.tq .aipa{font-size:17px;line-height:1.35}
+.tq .lopt{font-size:19px;line-height:1.2}
+.tq.tqlong .tqs{font-size:19px;margin:4px 0}.tq.tqlong .aipa{font-size:15px}.tq.tqlong .lopt{font-size:16px;min-height:44px}
+/* đấu nhanh chia đôi trên dưới: đáp án dài vẫn xếp 2 cột để thấy đủ 4 đáp án */
+.tfull.duelv:not(.side) .tq .aqo.one{grid-template-columns:1fr 1fr}
+.tfull.duelv:not(.side) .tq .aqo.one .lopt{font-size:17px;min-height:46px;padding-left:6px;padding-right:6px}
+@media (max-height:700px){.tfull.duelv:not(.side) .tqbox{padding:4px 12px}.tfull.duelv:not(.side) .tq .tqs{font-size:19px;margin:0}.tfull.duelv:not(.side) .tq .aipa,.tfull.duelv:not(.side) .tq .adef{font-size:14px;margin:0}.tfull.duelv:not(.side) .tq .aqo{gap:6px;margin-top:4px}.tfull.duelv:not(.side) .tq .lopt{min-height:40px}.tfull.duelv:not(.side) .trnote{min-height:18px;margin:0;font-size:15px}}
+.tq .tcells{column-gap:22px}.tq .tword{display:flex;gap:4px}
+@media (max-height:700px){.tq.tqlong .lopt{min-height:40px;padding-top:4px;padding-bottom:4px;line-height:1.15}}

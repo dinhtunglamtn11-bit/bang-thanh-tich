@@ -38,6 +38,7 @@ NS.games.push({
     { key: 'peek', type: 'cards', label: '👁 Số lần ngửa cả bộ bài để xem lại (mỗi lần 10 giây)', def: 2, show: o => o.seat === 'both' && o.deck === 'numbered', choices: [[1, '1 lần'], [2, '2 lần'], [3, '3 lần']] },
     { key: 'hold', type: 'toggle', label: '✋ Nhấn giữ lá úp của mình để đọc hiệu ứng (chữ nhỏ, thả tay là mất)', def: false, show: o => o.seat === 'both' && o.deck === 'numbered' },
     { type: 'head', label: '② Câu hỏi' },
+    { key: 'qset', label: 'Bộ câu hỏi', type: 'select', choices: [['e5', '📘 Ôn HK1 lớp 5 (đề cương)'], ['vocab', '📚 Kho từ vựng']], def: 'e5' },
     { key: 'kind', label: 'Hỏi kiểu nào khi đặt quân?', type: 'select', choices: [['listen', '🎧 Nghe, chọn nghĩa'], ['read', '👀 Đọc từ, chọn nghĩa'], ['type', '⌨️ Nhìn nghĩa, gõ từ'], ['mix', '🎲 Trộn cả ba kiểu']], def: 'listen' },
     { key: 'normal', label: 'Số giây trả lời (5–180)', type: 'number', min: 5, max: 180, def: 15 },
     { key: 'hard', label: 'Số giây cho Đột kích, Phá hủy, Hoán đổi: đọc mô tả tiếng Anh, chọn từ (5–180)', type: 'number', min: 5, max: 180, def: 20 },
@@ -307,10 +308,11 @@ NS.games.push({
 
     /* ---------- câu hỏi ---------- */
     const toRead = q => { if (q && q.listen) { q.listen = false; const w = q.say || (q.word && q.word.text); if (w) { q.stem = 'Nghĩa của "' + w + '" là gì?'; q.sub = q.word && q.word.ipa ? '/' + q.word.ipa + '/' : ''; } } return q; };
+    const e5 = o.qset !== 'vocab' && !!NS.bankQ;
     const makeQ = hard => {
       let kind = o.kind || 'listen'; if (kind === 'mix') kind = NS.pick(['listen', 'read', 'type']);
       const lv = hard ? 2 : kind === 'type' ? 0 : 1;
-      let q = (NS.customTacticsQ && NS.customTacticsQ(lv)) || NS.levelQ(lv) || NS.nextMC({ level: 2 });
+      let q = (NS.customTacticsQ && NS.customTacticsQ(lv)) || (e5 && NS.bankQ(lv)) || NS.levelQ(lv) || NS.nextMC({ level: 2 });
       if (q && q.kind === 'mc' && (hard || kind === 'read' || !NS.hasTTS())) q = toRead(q);
       return q;
     };
@@ -318,7 +320,7 @@ NS.games.push({
     const askIn = (host, t, q, limit, o2) => new Promise(res => {
       o2 = o2 || {}; let done = false; const b = bar(), all = Math.min(limit, q.timeLimit ? q.timeLimit * 1000 : limit);
       const listening = !!q.listen; if (listening) NS.music.hold(true); /* câu nghe: nhạc nhỏ dần đến khi làm xong */
-      const foot = h('div', { class: 'tqfoot' }), el = h('div', { class: 'tq' }, h('div', { class: 'tqh t' + t }, h('span', {}, o2.title || ''), b.el), h('div', { class: 'tqs' }, q.stem), q.sub ? h('div', { class: q.dir === 'def' ? 'adef' : 'aipa' }, q.sub) : null);
+      const foot = h('div', { class: 'tqfoot' }), el = h('div', { class: 'tq' + (q.long ? ' tqlong' : '') }, h('div', { class: 'tqh t' + t }, h('span', {}, o2.title || ''), b.el), h('div', { class: 'tqs' }, q.stem), q.sub ? h('div', { class: q.dir === 'def' ? 'adef' : 'aipa' }, q.sub) : null);
       const fin = (ok, late) => {
         done = true; tm.stop(); stats[t][ok ? 'right' : 'wrong']++; NS.sfx(ok ? 'ok' : 'bad'); NS.vibe(ok ? 30 : 80);
         const w = q.word || q.review; if (!ok && w) { if (q.word) NS.markWrong(q.word); wrongWords.set(w.id, w); }
@@ -329,7 +331,7 @@ NS.games.push({
       let late;
       if (q.kind === 'type') {
         const L = [...q.text].filter(c => /[A-Za-z]/.test(c)).map(c => c.toUpperCase()), buff = Array(L.length).fill(''), slots = [], row = h('div', { class: 'tcells' }); let k = 0;
-        [...q.text].forEach(ch => { if (/[A-Za-z]/.test(ch)) { const e = h('span', { class: 'tcell' }); slots[k++] = e; row.append(e); } else row.append(h('span', { class: 'agap' }, ch === ' ' ? '' : ch)); });
+        q.text.split(' ').forEach(wd => { const g = h('span', { class: 'tword' }); [...wd].forEach(ch => { if (/[A-Za-z]/.test(ch)) { const e = h('span', { class: 'tcell' }); slots[k++] = e; g.append(e); } else g.append(h('span', { class: 'agap' }, ch)); }); row.append(g); }); /* má»i tá»« má»t nhÃ³m Äá» khÃ´ng xuá»ng dÃ²ng giá»¯a tá»« */
         const paint = () => buff.forEach((c, i) => { slots[i].textContent = c; }), stop = () => done || sh.paused;
         const show = ok => slots.forEach((e, i) => { e.classList.add(ok ? 'okc' : 'badc'); e.textContent = L[i]; });
         const kb = NS.kbd(ch => { if (stop() || ch === ' ') return; const i = buff.findIndex(c => !c); if (i >= 0) { buff[i] = ch; paint(); } }, () => { if (stop()) return; for (let i = buff.length - 1; i >= 0; i--) if (buff[i]) { buff[i] = ''; break; } paint(); },
@@ -832,14 +834,14 @@ NS.games.push({
           await new Promise(ok => setFull(h('div', { class: 'tcov' }, h('b', {}, '🤝 BẰNG ĐIỂM!'), h('p', { class: 'big' }, '⚡ Đấu nhanh ' + RULE.raceN + ' câu'), h('p', {}, 'Hai bạn cùng một câu. Ai bấm đúng trước được 1 điểm.'), h('p', {}, 'Bấm sai thì mất quyền trả lời câu đó.'), h('p', {}, 'Ai nhiều điểm hơn thắng chung cuộc.'), h('div', { class: 'tynb' }, h('button', { type: 'button', class: 'green', onclick: () => { if (!sh.paused) ok(); } }, 'Cả hai sẵn sàng ▶'))), 'gate')); if (sh.dead) return -1;
           for (const n of [3, 2, 1]) { NS.sfx('tick'); await announce(900, 'count', () => [h('b', {}, 'Chuẩn bị...'), h('strong', { class: 'tnum3' }, String(n))]); if (sh.dead) return -1; }
         }
-        let x = null; for (let i = 0; i < 12 && !(x && x.kind === 'mc'); i++) x = toRead((NS.customTacticsQ && NS.customTacticsQ(1)) || NS.levelQ(1) || NS.nextMC({ level: 2 }));
+        let x = null; for (let i = 0; i < 12 && !(x && x.kind === 'mc'); i++) x = toRead((NS.customTacticsQ && NS.customTacticsQ(1)) || (e5 && NS.bankQ(1)) || NS.levelQ(1) || NS.nextMC({ level: 2 }));
         if (!x || x.kind !== 'mc') { sh.toast('Không tạo được câu hỏi: hãy kiểm tra kho từ vựng.'); return k % 2; }
         return new Promise(res => {
           const locked = [false, false], head = (k <= RULE.raceN ? 'Câu ' + k + '/' + RULE.raceN : 'Câu quyết định') + ' · tỉ số ' + score[0] + ' – ' + score[1]; let done = false, tm = null;
           const side = [0, 1].map(t => {
             const b = bar(), note = h('div', { class: 'trnote' });
             const bs = x.options.map((tx, i) => NS.tap(h('button', { type: 'button', class: 'lopt' }, tx), () => pick(t, i)));
-            const el = h('div', { class: 'tqbox duel t' + t + (split && t === 1 ? ' flip' : '') }, h('div', { class: 'tq' }, h('div', { class: 'tqh t' + t }, h('span', {}, who(t) + ' · ' + head), b.el), h('div', { class: 'tqs' }, x.stem), x.sub ? h('div', { class: x.dir === 'def' ? 'adef' : 'aipa' }, x.sub) : null, h('div', { class: 'aqo' + (Math.max(...x.options.map(o2 => String(o2).length)) > 26 ? ' one' : '') }, bs), note));
+            const el = h('div', { class: 'tqbox duel t' + t + (split && t === 1 ? ' flip' : '') }, h('div', { class: 'tq' + (x.long ? ' tqlong' : '') }, h('div', { class: 'tqh t' + t }, h('span', {}, who(t) + ' · ' + head), b.el), h('div', { class: 'tqs' }, x.stem), x.sub ? h('div', { class: x.dir === 'def' ? 'adef' : 'aipa' }, x.sub) : null, h('div', { class: 'aqo' + (Math.max(...x.options.map(o2 => String(o2).length)) > 26 ? ' one' : '') }, bs), note));
             return { b, bs, el, note };
           });
           const finish = w => {

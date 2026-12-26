@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-26 · Chiếm Ô: hiệp 5 tung xu trước khi chọn bài, người thắng đi trước';
+NS.BUILD = '2026-12-26 · Chiếm Ô: bộ câu ôn HK1 lớp 5, đáp án gài bẫy, chữ dễ đọc';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {

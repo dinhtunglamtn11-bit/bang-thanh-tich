@@ -122,3 +122,5 @@ Bàn 6×6, 2 bạn, chọn trận **3 hiệp hoặc 5 hiệp** (mỗi hiệp t�
 - Soạn câu riêng ở **Game → Soạn câu hỏi → Chiếm Ô Chiến Thuật** (mức VỪA = câu thường, KHÓ = câu khó). Chưa soạn thì lấy từ kho từ vựng.
 
 **Bài úp đánh số:** trong hộp bắt đầu của Chiếm Ô Chiến Thuật, chọn "Cách giữ bài → Bài úp đánh số". Lá nằm úp mang số 1–4, mỗi bạn tự nhớ số nào là lá gì, có 1–3 lần xem lại cả 4 lá trong 10 giây.
+
+Chiếm Ô mặc định hỏi **bộ câu ôn HK1 lớp 5** (`js/bank_e5.js`, hơn 1600 câu soạn theo đề cương). Đổi sang kho từ vựng ở mục "Bộ câu hỏi"; câu giáo viên tự soạn cho Chiếm Ô vẫn được ưu tiên.

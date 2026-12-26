@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Kiểm thử</title>
 <body style="font:14px monospace;background:#111;color:#eee"><pre id="out"></pre>
-<script src="../js/sample.js"></script><script src="../js/core.js"></script><script src="../js/qparser.js"></script><script src="../js/content.js"></script>
+<script src="../js/sample.js"></script><script src="../js/core.js"></script><script src="../js/qparser.js"></script><script src="../js/content.js"></script><script src="../js/bank_e5.js"></script>
 <script src="../js/g_memory.js"></script><script src="../js/g_anagram.js"></script><script src="../js/g_listen.js"></script><script src="../js/g_cross.js"></script><script src="../js/g_arena.js"></script><script src="../js/g_wordlink.js"></script><script src="../js/tactics_rules.js"></script><script src="../js/tactics_art.js"></script><script src="../js/g_tactics.js"></script>
 <script src="fixtures/questions.sample.js"></script>
 <script>
@@ -11,6 +11,13 @@ async function test(name,fn){ log('• '+name); try{ await fn(); }catch(e){ fail
 (async()=>{
 NS.setVocab(NS.SAMPLE_VOCAB,'mẫu'); NS.cfg.topics=[]; NS.cfg.phrases=true;
 
+await test('Ngân hàng câu hỏi ôn HK1 lớp 5',()=>{
+  const B=NS.bank; ok(B.length>=1000,'đủ 1000 câu: '+B.length); ok([0,1,2].every(l=>B.filter(x=>x.level===l).length>=80),'đủ cả 3 mức');
+  const bad=B.filter(x=>x.kind==='type'?!/^[A-Za-z' -]+$/.test(x.correct):(x.wrong.length<2||x.wrong.includes(x.correct)||new Set([x.correct,...x.wrong].map(s=>s.toLowerCase())).size!==x.wrong.length+1||[x.correct,...x.wrong].some(s=>!s||/undefined/.test(s))||/undefined/.test(x.stem+x.sub)));
+  ok(!bad.length,'câu lỗi: '+JSON.stringify(bad.slice(0,4)));
+  const k=new Map(); let clash=[]; B.forEach(x=>{ const key=x.level+x.stem+x.sub+(x.cat==='odd'?[x.correct,...x.wrong].sort().join():''); if(x.kind!=='type'){ if(k.has(key)&&k.get(key)!==x.correct) clash.push(key); k.set(key,x.correct); } }); ok(!clash.length,'một câu hai đáp án: '+clash.slice(0,5).join(' ; '));
+  NS.bankReset(); const seen=new Set(), n=B.filter(x=>x.level===2).length; let badq=0; for(let i=0;i<n;i++){ const q=NS.bankQ(2); seen.add(q.stem+q.sub+[...q.options].sort().join()+q.options[q.answer]); if(!NS.checkAnswer(q,q.answer)) badq++; } ok(seen.size===n&&!badq,'rút hết mức khó không lặp: '+seen.size+'/'+n);
+});
 await test('Parser từ vựng',()=>{
   const v=NS.vocab; ok(v.topics.length===4,'4 chủ đề: '+v.topics.length); ok(v.words.length>=90,'số từ '+v.words.length);
   ok(new Set(v.words.map(w=>w.text.toLowerCase())).size===v.words.length,'không trùng');
