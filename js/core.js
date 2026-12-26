@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-26 · Chiếm Ô: trộn ngữ pháp HK1 và kho từ vựng';
+NS.BUILD = '2026-12-26 · Chiếm Ô: âm thanh riêng cho lá bài, ô bí mật và thông báo';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {
@@ -260,6 +260,7 @@ NS.sfx = function (name) {
   if (!NS.cfg.sound) return;
   try {
     audioCtx();
+    if (NS.SFX && NS.SFX[name]) { NS.sfxPlay(name, actx); return; }
     const seqs = { ok: [[660, .08], [880, .12]], bad: [[220, .12], [160, .16]], tick: [[520, .04]], flip: [[400, .05]], win: [[523, .1], [659, .1], [784, .1], [1047, .25]], dice: [[300, .04], [380, .04], [460, .04]], pow: [[300, .08], [600, .08], [900, .12]],
       place: [[180, .05], [120, .07]], slash: [[1200, .04], [900, .04], [600, .05], [320, .08]], boom: [[140, .07], [90, .1], [60, .14], [45, .2]], clang: [[1500, .05], [1100, .06], [1400, .14]], trap: [[900, .03], [200, .06], [140, .14]] };
     let t = actx.currentTime;
@@ -489,7 +490,7 @@ NS.shell = function (root, o) {
     let head, cls = '';
     const tb = r.tie && sc[0] === sc[1] && r.tie[0] !== r.tie[1] ? (r.tie[0] > r.tie[1] ? 0 : 1) : -1;
     if (sc[0] === sc[1] && tb < 0) head = '🤝 HÒA!'; else { const w = tb >= 0 ? tb : (sc[0] > sc[1] ? 0 : 1); head = '🏆 ' + (names[w] || NS.TEAM_TAG[w]).toUpperCase() + ' THẮNG!'; cls = 't' + w; }
-    NS.sfx('win'); NS.music.stop(); setTimeout(() => { if (!sh.dead) sh._backFn = () => { sh.destroy(); o.onExit && o.onExit(); }; }, 0);
+    NS.sfx(r.sfx || 'win'); NS.music.stop(); setTimeout(() => { if (!sh.dead) sh._backFn = () => { sh.destroy(); o.onExit && o.onExit(); }; }, 0);
     const col = i => h('div', { class: 'rcol t' + i }, h('div', { class: 'rname' }, NS.TEAM_ICON[i] + ' ' + (names[i] || NS.TEAM_TAG[i])), h('div', { class: 'rpts' }, sc[i] + ' điểm'), r.detail ? h('div', { class: 'rdetail' }, r.detail[i]) : null,
 
       h('div', {}, '✔ ' + st[i].right + '  ✘ ' + st[i].wrong + (st[i].avg ? '  ⏱ ' + st[i].avg.toFixed(1) + 's' : '')));

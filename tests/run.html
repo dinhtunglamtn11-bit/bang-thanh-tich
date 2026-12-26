@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Kiểm thử</title>
 <body style="font:14px monospace;background:#111;color:#eee"><pre id="out"></pre>
-<script src="../js/sample.js"></script><script src="../js/core.js"></script><script src="../js/qparser.js"></script><script src="../js/content.js"></script><script src="../js/bank_e5.js"></script>
+<script src="../js/sample.js"></script><script src="../js/core.js"></script><script src="../js/sfx.js"></script><script src="../js/qparser.js"></script><script src="../js/content.js"></script><script src="../js/bank_e5.js"></script>
 <script src="../js/g_memory.js"></script><script src="../js/g_anagram.js"></script><script src="../js/g_listen.js"></script><script src="../js/g_cross.js"></script><script src="../js/g_arena.js"></script><script src="../js/g_wordlink.js"></script><script src="../js/tactics_rules.js"></script><script src="../js/tactics_art.js"></script><script src="../js/g_tactics.js"></script>
 <script src="fixtures/questions.sample.js"></script>
 <script>
@@ -10,6 +10,15 @@ function ok(c,m){ if(c){pass++;} else {fail++; log('  ✘ '+m);} }
 async function test(name,fn){ log('• '+name); try{ await fn(); }catch(e){ fail++; log('  ✘ EXCEPTION '+(e&&e.stack||e)); } }
 (async()=>{
 NS.setVocab(NS.SAMPLE_VOCAB,'mẫu'); NS.cfg.topics=[]; NS.cfg.phrases=true;
+
+await test('Âm thanh Chiếm Ô',async()=>{
+  const src=await (await fetch('../js/g_tactics.js',{cache:'no-store'})).text();
+  const need='double destroy block fort seal recall strike swap move trapset trapped seize shield counter second boxset spin extra freeze bomb jam turn0 turn1 handover attacked warn whistle timeout nope roundwin draw matchwin race ban pick'.split(' ');
+  const miss=need.filter(x=>!NS.SFX[x]); ok(!miss.length,'âm chưa có: '+miss);
+  const unused=need.filter(x=>!['double','counter','second','turn0','turn1'].includes(x)&&!src.includes("'"+x+"'")); ok(!unused.length,'âm chưa gắn vào game: '+unused);
+  const silent=[]; for(const name of Object.keys(NS.SFX)){ const c=new OfflineAudioContext(1,44100*3,44100); NS.sfxPlay(name,c); const d=(await c.startRendering()).getChannelData(0); let peak=0; for(const v of d) peak=Math.max(peak,Math.abs(v)); if(!(peak>.01&&peak<=1)) silent.push(name+':'+peak.toFixed(2)); }
+  ok(!silent.length,'âm không nghe được hoặc quá to: '+silent);
+});
 
 await test('Ngân hàng câu hỏi ngữ pháp HK1',()=>{
   const B=NS.bank; ok(B.length>=1000,'đủ 1000 câu: '+B.length); ok([0,1,2].every(l=>B.filter(x=>x.level===l).length>=80),'đủ cả 3 mức');

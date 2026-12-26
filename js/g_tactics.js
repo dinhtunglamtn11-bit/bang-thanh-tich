@@ -229,7 +229,7 @@ NS.games.push({
     };
     const say = (t, ...kids) => { panel[t].msg.innerHTML = ''; panel[t].msg.append(...kids.filter(Boolean)); };
     /* lời nhắn ngắn ngay trong bảng của bạn đó, đúng chiều bạn đó ngồi */
-    const tell = (t, m, ms) => { panel[t].el.querySelectorAll('.ttell').forEach(e => e.remove()); const e = h('div', { class: 'ttell' }, m); panel[t].el.append(e); setTimeout(() => e.remove(), ms || 2000); };
+    const tell = (t, m, ms) => { NS.sfx('nope'); panel[t].el.querySelectorAll('.ttell').forEach(e => e.remove()); const e = h('div', { class: 'ttell' }, m); panel[t].el.append(e); setTimeout(() => e.remove(), ms || 2000); };
     const idle = t => say(t, h('div', { class: 'tidle' }, '⏳ Đến lượt ' + who(1 - t)));
     const bar = () => { const i = h('i', {}), n = h('b', {}); const el = h('div', { class: 'ttime' }, h('div', { class: 'tbar' }, i), n); return { el, set(l, all) { i.style.width = Math.max(0, l / all * 100) + '%'; n.textContent = Math.max(0, Math.ceil(l / 1000)); el.classList.toggle('low', l <= 4000); } }; };
 
@@ -240,7 +240,7 @@ NS.games.push({
     const banner = async (ms, text, cls, sub) => { both(() => h('div', { class: 'tban ' + (cls || '') }, h('b', {}, text), sub ? h('small', {}, sub) : null), 'ban'); if (!(await wait(ms))) return; clearLayer(); };
     /* lá bài bay ra giữa bàn */
     const showCard = async (t, id, sub) => {
-      clearLayer(); layer.className = 'tlayer show cine'; NS.sfx('pow');
+      clearLayer(); layer.className = 'tlayer show cine'; NS.sfx(id === 'double' || id === 'counter' || id === 'second' ? id : 'pow');
       layer.append(h('div', { class: 'tcine t' + t + (split && t === 1 ? ' flip' : '') }, h('div', { class: 'trays' }), img(id), h('div', { class: 'tcap' }, who(t) + ' ' + (sub || 'dùng ' + CARD[id].name) + '!')));
       if (await wait(calm ? 1800 : 2200)) clearLayer(); /* dừng đủ lâu để cả hai kịp đọc */
     };
@@ -256,8 +256,9 @@ NS.games.push({
       strip.style.transform = 'translateY(' + step + 'px)';
       if (!(await wait(60))) return;
       strip.style.transition = 'transform ' + dur + 'ms cubic-bezier(.12,.7,.18,1)'; strip.style.transform = 'translateY(' + (step - step * n) + 'px)';
-      for (let k = 0; k < (calm ? 1 : 12); k++) { NS.sfx('tick'); if (!(await wait(dur / (calm ? 1 : 12)))) return; }
-      strip.style.transition = 'none'; strip.style.transform = 'translateY(' + (step - step * n) + 'px)'; strip.children[n].classList.add('hit'); /* chốt đúng giữa khung dù hiệu ứng trượt còn trễ */ NS.sfx(F.good ? 'win' : 'bad'); note.textContent = F.icon + ' ' + F.name + ': ' + F.text;
+      const ticks = calm ? 1 : 16, gaps = Array.from({ length: ticks }, (_, k) => 1 + k * k / 24), sum = gaps.reduce((a, b) => a + b, 0); /* tiếng tạch thưa dần theo vòng quay */
+      for (const gap of gaps) { NS.sfx('spin'); if (!(await wait(dur * gap / sum))) return; }
+      strip.style.transition = 'none'; strip.style.transform = 'translateY(' + (step - step * n) + 'px)'; strip.children[n].classList.add('hit'); /* chốt đúng giữa khung dù hiệu ứng trượt còn trễ */ NS.sfx(fx === 'extra' ? 'extra' : F.good ? 'ok' : 'nope'); note.textContent = F.icon + ' ' + F.name + ': ' + F.text;
       if (await wait(2200)) clearLayer();
     };
     const yesNo = (t, id, title, sub, yes, no) => new Promise(res => {
@@ -280,7 +281,8 @@ NS.games.push({
 
     /* ---------- lá phản ứng của đối thủ: đưa máy, che hết bài và nước đi, quyết trong đúng 10 giây ---------- */
     /* màn che kín để chuyển máy cho `to`: chỉ người nhận bấm xác nhận thì mới đi tiếp. Không lộ gì của ván đấu */
-    const passTo = (to, sub) => new Promise(res => {
+    const passTo = (to, sub, sound) => new Promise(res => {
+      NS.sfx(sound || 'handover');
       const from = 1 - to; clock.hold++; if (turnMode) { holder = -1; redraw(); }
       const go = () => { if (sh.paused) return; clock.hold--; if (turnMode) holder = to; setFull(null); redraw(); res(); };
       const card = h('div', { class: 'tcov t' + to }, h('b', {}, '📲 Đưa máy cho ' + who(to)), h('p', {}, sub), h('div', { class: 'tynb' }, NS.tap(h('button', { type: 'button', class: 'green' }, names[to] + ' đã cầm máy ▶'), go)));
@@ -373,7 +375,7 @@ NS.games.push({
     /* chơi theo lượt: che màn hình cho đến khi đúng người cầm máy */
     const handover = (t, sub) => new Promise(res => {
       if (!turnMode || holder === t) { res(); return; }
-      holder = -1; redraw(); clock.hold++;
+      holder = -1; redraw(); clock.hold++; NS.sfx('handover');
       const go = () => { if (sh.paused) return; clock.hold--; holder = t; setFull(null); redraw(); res(); };
       setFull(h('div', { class: 'tcov t' + t }, h('b', {}, '📲 Đưa máy cho ' + who(t)), h('p', {}, sub), h('div', { class: 'tynb' }, NS.tap(h('button', { type: 'button', class: 'green' }, 'Mình là ' + names[t] + ' ▶'), go))), 'gate'); full.style.backgroundImage = 'url(' + A.gateURL() + ')';
     });
@@ -397,7 +399,7 @@ NS.games.push({
       const sel = [], els = {}, info = h('div', { class: 'tdinfo tdmore' }), slots = h('div', { class: 'tdslots' }), okb = h('button', { type: 'button', class: 'green' });
       const show = id => detail(info, id, numbered ? 'Thứ tự bạn chọn là **số 1 đến 4**. Nhớ kỹ số nào là lá gì, vào trận bài sẽ úp!' : 'Bấm vào lá để xem và chọn. Mỗi hiệp **mỗi lá chỉ dùng 1 lần**; ' + (ROUNDS === 5 ? '3 hiệp đầu' : 'cả trận') + ' được 2 lần (Tịch thu 3 lần).');
       const paint = () => { T.IDS.forEach(id => { const k = sel.indexOf(id); els[id].classList.toggle('sel', k >= 0); els[id].querySelector('i').textContent = k >= 0 ? String(k + 1) : ''; }); okb.textContent = sel.length === RULE.deck ? '✔ Chốt bộ bài' : 'Đã chọn ' + sel.length + '/4'; okb.disabled = sel.length !== RULE.deck; slots.innerHTML = ''; for (let i = 0; i < RULE.deck; i++) { const e = sel[i] ? img(sel[i]) : h('span', {}, String(i + 1)); slots.append(numbered ? h('div', { class: 'tnslot' }, e, h('b', {}, String(i + 1))) : e); } };
-      const cards = grouped(T.IDS, id => (els[id] = NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; const k = sel.indexOf(id); show(id); if (k >= 0) sel.splice(k, 1); else if (sel.length < RULE.deck) sel.push(id); else { detail(info, null, '**Đã đủ 4 lá.** Bỏ một lá trước nhé.'); NS.sfx('bad'); return; } NS.sfx('flip'); paint(); })));
+      const cards = grouped(T.IDS, id => (els[id] = NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; const k = sel.indexOf(id); show(id); if (k >= 0) sel.splice(k, 1); else if (sel.length < RULE.deck) sel.push(id); else { detail(info, null, '**Đã đủ 4 lá.** Bỏ một lá trước nhé.'); NS.sfx('nope'); return; } NS.sfx('flip'); paint(); })));
       const pre = h('div', { class: 'tdpre' }, h('span', {}, 'Bộ gợi ý:'), T.PRESET.map(p => NS.tap(h('button', { type: 'button', class: 'small' }, p.name), () => { if (sh.paused) return; sel.length = 0; sel.push(...p.cards); NS.sfx('flip'); show(null); paint(); })));
       NS.tap(okb, () => { if (sh.paused || sel.length !== RULE.deck) return; setFull(null); res(sel.slice()); });
       const host = screen(t, 'tsel'); host.append(h('h2', {}, who(t) + ' · chọn 4 lá'), cards, info, h('div', { class: 'tdbot' }, slots, pre, okb));
@@ -438,7 +440,7 @@ NS.games.push({
     const reveal = decks => new Promise(res => {
       const row = t => { const r = h('div', { class: 'trev t' + t + (split && t === 1 ? ' flip' : '') }, h('b', {}, who(t)), h('div', {}, decks[t].map((id, i) => h('span', { class: 'tflip', style: '--d:' + (0.25 + i * 0.18) + 's' }, numbered ? backNum(i + 1) : [img('back', 'bk'), img(id, 'fr')])))); return r; };
       const go = NS.tap(h('button', { type: 'button', class: 'green' }, '⚔️ VÀO TRẬN'), () => { if (sh.paused) return; setFull(null); res(); });
-      setFull([row(1), h('div', { class: 'trevmid' }, h('span', {}, numbered ? 'BÀI ĐÃ ÚP!' : 'LẬT BÀI!'), go), row(0)], 'reveal'); NS.sfx('win');
+      setFull([row(1), h('div', { class: 'trevmid' }, h('span', {}, numbered ? 'BÀI ĐÃ ÚP!' : 'LẬT BÀI!'), go), row(0)], 'reveal'); NS.sfx('pick');
     });
 
     /* hiệu ứng chọn lá (Hồi bài: lá của mình · Tịch thu: lá đối thủ). Bài không được xem thì chỉ hiện số */
@@ -470,10 +472,10 @@ NS.games.push({
       setFull(split ? [one(true), one(false)] : [one(false)], 'ann');
       if (await wait(calm ? ms * 0.7 : ms)) setFull(null);
     };
-    const pickFx = (t, kind, id) => { NS.sfx('pow'); return announce(1900, 'pick t' + t, () => [h('b', {}, who(t) + (kind === 'replace' ? ' chọn lá thay' : ' chọn')), h('div', { class: 'tannc' }, img(id)), h('strong', {}, CARD[id].icon + ' ' + CARD[id].name)]); };
-    const banFx = (t, id, owners) => { NS.sfx('slash'); NS.vibe(60); return announce(owners.length ? 3000 : 2300, 'ban t' + t, () => [h('b', {}, who(t) + ' CẤM'), h('div', { class: 'tannc' }, img(id), h('em', {}, 'CẤM')), h('strong', {}, CARD[id].icon + ' ' + CARD[id].name), h('small', {}, owners.length ? owners.map(p => who(p)).join(' và ') + ' mất lá này và được chọn lá thay' : 'Cả hai không dùng được lá này nữa')]); };
+    const pickFx = (t, kind, id) => { NS.sfx('pick'); return announce(1900, 'pick t' + t, () => [h('b', {}, who(t) + (kind === 'replace' ? ' chọn lá thay' : ' chọn')), h('div', { class: 'tannc' }, img(id)), h('strong', {}, CARD[id].icon + ' ' + CARD[id].name)]); };
+    const banFx = (t, id, owners) => { NS.sfx('ban'); NS.vibe(60); return announce(owners.length ? 3000 : 2300, 'ban t' + t, () => [h('b', {}, who(t) + ' CẤM'), h('div', { class: 'tannc' }, img(id), h('em', {}, 'CẤM')), h('strong', {}, CARD[id].icon + ' ' + CARD[id].name), h('small', {}, owners.length ? owners.map(p => who(p)).join(' và ') + ' mất lá này và được chọn lá thay' : 'Cả hai không dùng được lá này nữa')]); };
     const seizeFx = (t, id) => {
-      const foe = 1 - t, left = T.leftOf(ST, foe, id); NS.sfx('slash'); NS.vibe(60);
+      const foe = 1 - t, left = T.leftOf(ST, foe, id); NS.sfx('seize'); NS.vibe(60);
       return announce(3400, 'seize t' + t, () => [h('b', {}, '🕵️ ' + who(t) + ' tịch thu'), h('div', { class: 'tannc' }, img(id), h('em', {}, '✋')), h('strong', {}, CARD[id].icon + ' ' + CARD[id].name + ' của ' + names[foe]), h('small', {}, names[foe] + ' mất 1 lượt, ' + (left ? 'còn ' + left + ' lượt' : 'lá này đã HẾT LƯỢT')), left ? h('small', {}, CARD[id].kind === 'react' ? 'Chưa dùng được cho đến hết lượt sau của ' + names[t] : names[foe] + ' không dùng được ở lượt tới') : null]);
     };
 
@@ -559,7 +561,7 @@ NS.games.push({
     const clock = { hold: 0, up: false, tm: null };
     const mmss = l => Math.floor(Math.max(0, l) / 60000) + ':' + String(Math.ceil(Math.max(0, l) / 1000) % 60).padStart(2, '0');
     const label = l => sh.setInfo('Hiệp ' + clock.round + '/' + ROUNDS + ' · ⏱ ' + mmss(Math.ceil(l / 1000) * 1000));
-    const startClock = r => { if (clock.tm) clock.tm.stop(); clock.hold = 0; clock.up = false; clock.round = r; const tm = clock.tm = NS.timer(RULE.roundMs, l => { if (clock.hold) { tm.add(100); return; } label(l); if (l === 30000) sh.toast('⏱ Còn 30 giây!', 1600); }, () => { clock.up = true; label(0); sh.toast('⏰ Hết giờ! Làm xong nước này rồi tính điểm.', 2200); }); label(RULE.roundMs); };
+    const startClock = r => { if (clock.tm) clock.tm.stop(); clock.hold = 0; clock.up = false; clock.round = r; const tm = clock.tm = NS.timer(RULE.roundMs, l => { if (clock.hold) { tm.add(100); return; } label(l); if (l === 30000) NS.sfx('warn'), sh.toast('⏱ Còn 30 giây!', 1600); }, () => { clock.up = true; label(0); NS.sfx('whistle'); sh.toast('⏰ Hết giờ! Làm xong nước này rồi tính điểm.', 2200); }); label(RULE.roundMs); };
 
     /* ---------- nối luật với màn hình ---------- */
     const centre = i => { const [x, y] = pos(i); return [x + 24, y + 24]; };
@@ -567,64 +569,64 @@ NS.games.push({
       async race() {},
       async place({ t, cell }) { const [x, y] = centre(cell); V.hide.add(cell); V.board[cell] = t; NS.sfx('flip'); await fx(380, p => { const q = p * p; tower(cell, t, -Math.max(6, y - 20) * (1 - q), 0); }); V.hide.delete(cell); NS.sfx('place'); burst(x, y + 14, 14, ['#fff4d0', '#d8c0a0', '#a08870'], 55, 0.5); await wait(900); },
       async miss({ t }) { await banner(1400, '❌ ' + names[t] + ' mất lượt', 'bad'); },
-      async timeout({ t }) { NS.sfx('bad'); await banner(1600, '⏰ Hết giờ chọn!', 'bad', who(t) + ' mất lượt'); },
+      async timeout({ t }) { NS.sfx('timeout'); await banner(1600, '⏰ Hết giờ chọn!', 'bad', who(t) + ' mất lượt'); },
       async stuck({ t }) { await banner(1800, 'Không còn nước đi', 'bad', who(t) + ' bỏ lượt này'); },
       async card({ t, card, targets }) { boxBlast = false; V.picked = targets || []; await showCard(t, card); },
       async counter({ t }) { await showCard(t, 'counter', 'phản đòn'); },
       async lost({ t, cell }) { const [x, y] = centre(cell); NS.sfx('boom'); burst(x, y, 34, ['#ffffff', '#ffd0ff', '#d070e0'], 90); V.board[cell] = T.EMPTY; await banner(1500, '🪞 Phản đòn!', 'bad', who(t) + ' mất 1 quân'); },
-      async boxset({ cell }) { const [x, y] = centre(cell); V.boxes = V.boxes.concat(cell); NS.sfx('flip'); burst(x, y, 22, ['#ffffff', '#fff4a0', '#ffd050'], 60, 0.2); await wait(500); },
+      async boxset({ cell }) { const [x, y] = centre(cell); V.boxes = V.boxes.concat(cell); NS.sfx('boxset'); burst(x, y, 22, ['#ffffff', '#fff4a0', '#ffd050'], 60, 0.2); await wait(500); },
       async boxlost() { boxBlast = false; await banner(1400, '💨 Ô "?" tan biến', '', 'Ô đó thành ô thường'); },
       async box({ t, fx }) { boxBlast = fx === 'blast'; await reel(t, fx); },
-      async boom({ cell }) { const [x, y] = centre(cell); NS.sfx('boom'); V.shake = performance.now() + (calm ? 0 : 420); burst(x, y, 50, ['#fff6c0', '#ffd850', '#ff7820', '#5c2828'], 120); V.board[cell] = T.EMPTY; await wait(1100); },
-      async boomblock({ cell }) { const [x, y] = centre(cell); NS.sfx('clang'); burst(x, y, 30, ['#ffffff', '#ffe27a', '#e8ac2c'], 80, 0.1); await banner(1700, '🏰 Giáp đỡ được Nổ!', ''); },
-      async freeze({ t }) { NS.sfx('clang'); await banner(1900, '🧊 Đóng băng!', 'trap', who(1 - t) + ' không dùng được lá chủ động ở lượt tới'); },
-      async jam({ t }) { NS.sfx('bad'); await banner(1900, '⛓️ Kẹt tay!', 'bad', who(t) + ' không dùng được lá chủ động ở lượt tới'); },
+      async boom({ cell }) { const [x, y] = centre(cell); NS.sfx('bomb'); await wait(470); V.shake = performance.now() + (calm ? 0 : 420); burst(x, y, 50, ['#fff6c0', '#ffd850', '#ff7820', '#5c2828'], 120); V.board[cell] = T.EMPTY; await wait(1100); },
+      async boomblock({ cell }) { const [x, y] = centre(cell); NS.sfx('fort'); burst(x, y, 30, ['#ffffff', '#ffe27a', '#e8ac2c'], 80, 0.1); await banner(1700, '🏰 Giáp đỡ được Nổ!', ''); },
+      async freeze({ t }) { NS.sfx('freeze'); await banner(1900, '🧊 Đóng băng!', 'trap', who(1 - t) + ' không dùng được lá chủ động ở lượt tới'); },
+      async jam({ t }) { NS.sfx('jam'); await banner(1900, '⛓️ Kẹt tay!', 'bad', who(t) + ' không dùng được lá chủ động ở lượt tới'); },
       async draft({ t, kind, card }) { draftNotes.push(who(t) + (kind === 'replace' ? ' chọn lá thay: ' : ' chọn: ') + CARD[card].name); await pickFx(t, kind, card); },
       async ban({ t, card, owners }) { draftNotes.push(who(t) + ' CẤM ' + CARD[card].name + (owners.length ? ' · ' + owners.map(p => names[p]).join(' và ') + ' mất lá, chọn lá thay' : '')); await banFx(t, card, owners); },
       async second({ t }) { await showCard(t, 'second', 'dùng Cơ hội thứ hai'); },
-      async flip({ t }) { NS.sfx('bad'); await banner(1800, '❌ Chọn nhầm lá', 'bad', who(t) + ': lá không có tác dụng, không mất lượt dùng'); },
+      async flip({ t }) { NS.sfx('nope'); await banner(1800, '❌ Chọn nhầm lá', 'bad', who(t) + ': lá không có tác dụng, không mất lượt dùng'); },
       async seize({ t, card }) { await seizeFx(t, card); },
-      async recall({ t, card }) { NS.sfx('win'); await cardFx(t, card, 'recall', '♻️ Hồi bài!', 'Một lá của ' + names[t] + ' được thêm 1 lượt'); },
+      async recall({ t, card }) { NS.sfx('recall'); await cardFx(t, card, 'recall', '♻️ Hồi bài!', 'Một lá của ' + names[t] + ' được thêm 1 lượt'); },
       async changed() {},
       async pass() {},
       async swap({ t, from, cell }) {
-        const [x0, y0] = pos(from), [x1, y1] = pos(cell); V.board[from] = T.EMPTY; V.board[cell] = T.EMPTY; V.forts = V.forts.filter(i => i !== from); NS.sfx('pow');
+        const [x0, y0] = pos(from), [x1, y1] = pos(cell); V.board[from] = T.EMPTY; V.board[cell] = T.EMPTY; V.forts = V.forts.filter(i => i !== from); NS.sfx('swap');
         await fx(700, p => { const q = ease(p), up = Math.sin(q * Math.PI) * 30; g.drawImage(piece(t), Math.round(x0 + (x1 - x0) * q), Math.round(y0 + (y1 - y0) * q - up)); g.drawImage(piece(1 - t), Math.round(x1 + (x0 - x1) * q), Math.round(y1 + (y0 - y1) * q + up)); });
         V.board[from] = 1 - t; V.board[cell] = t; NS.sfx('place'); burst(x0 + 24, y0 + 30, 14, ['#ffffff', '#e0b0ff', '#a878e0'], 60, 0.3); burst(x1 + 24, y1 + 30, 14, ['#ffffff', '#e0b0ff', '#a878e0'], 60, 0.3); await wait(1100);
       },
-      async fort({ t, cell }) { const [x, y] = centre(cell); V.forts = V.forts.concat(cell); NS.sfx('clang'); burst(x, y, 26, ['#ffffff', '#ffe27a', '#e8ac2c'], 75, 0.1); await banner(1800, '🏰 Gia cố!', '', 'Một quân của ' + names[t] + ' được bảo vệ đến hết hiệp'); },
-      async seal({ t }) { NS.sfx('clang'); await banner(1900, '⛓️ Khóa bài!', 'bad', who(1 - t) + ' không kích hoạt được lá ở lượt tới'); },
+      async fort({ t, cell }) { const [x, y] = centre(cell); V.forts = V.forts.concat(cell); NS.sfx('fort'); burst(x, y, 26, ['#ffffff', '#ffe27a', '#e8ac2c'], 75, 0.1); await banner(1800, '🏰 Gia cố!', '', 'Một quân của ' + names[t] + ' được bảo vệ đến hết hiệp'); },
+      async seal({ t }) { NS.sfx('seal'); await banner(1900, '⛓️ Khóa bài!', 'bad', who(1 - t) + ' không kích hoạt được lá ở lượt tới'); },
       async strike({ t, cell }) {
-        const [x, y] = centre(cell), c = A.TEAM[t].base; NS.sfx('slash');
+        const [x, y] = centre(cell), c = A.TEAM[t].base; NS.sfx('strike');
         await fx(420, p => { for (let k = 0; k < 22; k++) { const a = -2.4 + (p * 3.6 - k * 0.07), r = 22; if (a < -2.4 || a > 0.9) continue; const w = 4 - k * 0.17; px(x + Math.cos(a) * r - w / 2, y + Math.sin(a) * r - w / 2, Math.max(1, w | 0), Math.max(1, w | 0), k < 6 ? '#ffffff' : k < 13 ? '#ffe27a' : c[3]); } });
         V.shake = performance.now() + (calm ? 0 : 200); burst(x, y, 30, ['#ffffff', '#ffe27a', c[3], c[1]], 95); V.board[cell] = t; NS.sfx('place'); await wait(1200);
       },
       async destroy({ cell }) {
-        const [x, y] = centre(cell); NS.sfx('boom'); V.shake = performance.now() + (calm ? 0 : 520);
+        const [x, y] = centre(cell); NS.sfx('destroy'); V.shake = performance.now() + (calm ? 0 : 520);
         burst(x, y, 60, ['#fff6c0', '#ffd850', '#ff7820', '#5c2828'], 130); V.board[cell] = T.HOLE;
         await fx(620, p => { const R = 8 + ease(p) * 30; for (let k = 0; k < 90; k++) { const a = k * 0.42, r = R * (0.35 + 0.65 * A.hash(k, 3)); if (A.hash(k, 7) < p * 1.1 - 0.1) continue; const s = 7 - p * 5 | 0; px(x + Math.cos(a) * r - s / 2, y + Math.sin(a) * r - s / 2, s + 1, s + 1, ['#fff6c0', '#ffd850', '#ff9c2c', '#e04c18', '#5c2828'][Math.min(4, (p * 3 + r / 24) | 0)]); } }); await wait(350);
       },
       async shield({ t, cell }) {
         boxBlast = false;
-        const [x, y] = centre(cell); await showCard(t, 'shield', 'chặn đòn bằng Lá chắn'); NS.sfx('clang');
+        const [x, y] = centre(cell); await showCard(t, 'shield', 'chặn đòn bằng Lá chắn'); NS.sfx('shield');
         burst(x, y, 24, ['#ffffff', '#a8f0ff', '#48b8e8'], 80, 0);
         await fx(800, p => { const R = 14 + ease(Math.min(1, p * 2)) * 12; for (let k = 0; k < 64; k++) { const a = k * Math.PI / 32; if (p > 0.6 && (k + (p * 20 | 0)) % 3) continue; px(x + Math.cos(a) * R, y + Math.sin(a) * R, 2, 2, k % 8 < 3 ? '#ffffff' : '#5cd0f0'); px(x + Math.cos(a) * (R - 3), y + Math.sin(a) * (R - 3), 1, 1, '#a8f0ff'); } });
       },
       async move({ moves }) {
         for (const { team, from, cell } of moves) {
-          const [x0, y0] = pos(from), [x1, y1] = pos(cell); V.board[from] = T.EMPTY; NS.sfx('pow');
+          const [x0, y0] = pos(from), [x1, y1] = pos(cell); V.board[from] = T.EMPTY; NS.sfx('move');
           await fx(520, p => { const q = ease(p), x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q - Math.sin(q * Math.PI) * 18; for (let k = 0; k < 8; k++) { const w = Math.max(0, q - k * 0.05), a = x0 + (x1 - x0) * w + 24, b = y0 + (y1 - y0) * w + 36; px(a, b, 3, 3, k % 2 ? '#ffffff' : '#98f0b8'); } g.drawImage(piece(team), Math.round(x), Math.round(y)); });
           V.board[cell] = team; NS.sfx('place'); burst(x1 + 24, y1 + 38, 16, ['#ffffff', '#98f0b8', '#44c888'], 60, 0.4); await wait(700);
         }
       },
-      async trapset({ t }) { await banner(1900, '🪤 Đã úp 2 bẫy!', 'trap', 'Hai ô trống nào đó có bẫy của ' + names[t] + '…'); },
+      async trapset({ t }) { NS.sfx('trapset'); await banner(1900, '🪤 Đã úp 2 bẫy!', 'trap', 'Hai ô trống nào đó có bẫy của ' + names[t] + '…'); },
       async trapped({ t, cell }) {
-        const [x, y] = pos(cell); V.picked = [cell]; NS.sfx('trap'); NS.vibe(120);
+        const [x, y] = pos(cell); V.picked = [cell]; NS.sfx('trapped'); NS.vibe(120);
         await fx(900, p => { const shut = p > 0.3; if (shut && !V._sn) { V._sn = true; V.shake = performance.now() + (calm ? 0 : 260); burst(x + 24, y + 28, 30, ['#ffffff', '#c0d0e4', '#7cc45c', '#c8682c'], 90); } g.drawImage(A.trap(!shut), x, y + (shut && !calm ? Math.round(Math.sin(p * 60)) : 0)); }); V._sn = false; V.picked = [];
         await banner(1900, '🪤 Dính bẫy!', 'bad', who(t) + ' bị hủy nước đi');
       },
       async block({ cell }) {
-        const [x, y] = pos(cell); NS.sfx('clang'); await fx(520, p => { g.globalAlpha = Math.min(1, p * 1.6); const k = 1 + (1 - ease(p)) * 0.9, s = Math.round(48 * k); g.drawImage(A.lock(), Math.round(x + 24 - s / 2), Math.round(y + 24 - s / 2), s, s); g.globalAlpha = 1; }); V.locks = V.locks.concat(cell); burst(x + 24, y + 24, 20, ['#ffffff', '#a8f0ff', '#44ccdc'], 70, 0.2); await wait(250);
+        const [x, y] = pos(cell); NS.sfx('block'); await fx(520, p => { g.globalAlpha = Math.min(1, p * 1.6); const k = 1 + (1 - ease(p)) * 0.9, s = Math.round(48 * k); g.drawImage(A.lock(), Math.round(x + 24 - s / 2), Math.round(y + 24 - s / 2), s, s); g.globalAlpha = 1; }); V.locks = V.locks.concat(cell); burst(x + 24, y + 24, 20, ['#ffffff', '#a8f0ff', '#44ccdc'], 70, 0.2); await wait(250);
       },
     };
 
@@ -673,7 +675,7 @@ NS.games.push({
       NS.sfx('pow');
       const res = Math.random() < 0.5 ? 0 : 1, win = res === face ? c : 1 - c;
       if (!(await spin(wrap, coinEl, sd, res))) return null;
-      NS.sfx('win'); card.classList.remove('t0', 't1'); card.classList.add('t' + win);
+      NS.sfx('pick'); card.classList.remove('t0', 't1'); card.classList.add('t' + win);
       say2(SIDE[res] + '!\n' + who(win) + ' đi trước!');
       if (!(await wait(calm ? 1500 : 2400))) return null;
       setFull(null); return win;
@@ -708,7 +710,7 @@ NS.games.push({
         await banner(r >= 4 ? 2300 : 1500, 'HIỆP ' + r, 'round', A.THEME[V.scene].name + (r === 4 ? ' · ô bí mật' : r === 5 ? ' · chung kết' : '')); if (sh.dead) return;
         await banner(900, who(first) + ' đi trước!', 'turn t' + first); startClock(r);
       },
-      turnStart: async t => { turnOf = t; sh.setActive(t); NS.sfx('tick'); [0, 1].forEach(i => panel[i].el.classList.toggle('on', i === t)); idle(1 - t); redraw(); await handover(t, 'Đến lượt của bạn.'); },
+      turnStart: async t => { turnOf = t; sh.setActive(t); [0, 1].forEach(i => panel[i].el.classList.toggle('on', i === t)); idle(1 - t); redraw(); await handover(t, 'Đến lượt của bạn.'); NS.sfx('turn' + t); },
       /* xong nước đi thì dừng lại: người đang chơi tự bấm mới chuyển lượt. Đồng hồ hiệp đứng trong lúc này */
       endTurn: t => new Promise(res => {
         sh.setActive(t); [0, 1].forEach(i => panel[i].el.classList.toggle('on', i === t)); clock.hold++; V.picked = [];
@@ -828,7 +830,7 @@ NS.games.push({
       askSecond: t => numbered ? pickNum(t, '🔁 Sai rồi! Chọn lá nào để thử lại?', 'Nhớ số của Cơ hội thứ hai thì bấm, không có thì chọn "Không dùng".') : yesNo(t, 'second', '🔁 Dùng Cơ hội thứ hai?', 'Bạn vừa trả lời sai. Dùng lá này để nhận một câu khác?', '🔁 Dùng lá', 'Không dùng'),
       askShield: async (t, card, cell) => {
         const from = 1 - t; V.picked = []; [0, 1].forEach(i => say(i));
-        await passTo(t, '⚠️ Quân của bạn đang bị tấn công! Bạn có ' + RULE.reactMs / 1000 + ' giây sau khi bấm.'); if (sh.dead) return false;
+        await passTo(t, '⚠️ Quân của bạn đang bị tấn công! Bạn có ' + RULE.reactMs / 1000 + ' giây sau khi bấm.', 'attacked'); if (sh.dead) return false;
         const pick = await reactPick(t, card === 'swap' ? ['shield'] : ['shield', 'counter'], card, cell); if (sh.dead) return false;
         await passTo(from, 'Đã quyết định xong. Trả máy để chơi tiếp.'); if (sh.dead) return false;
         sh.setActive(from); return pick;
@@ -836,7 +838,7 @@ NS.games.push({
       /* ---------- đấu nhanh khi bằng điểm: hai bạn cùng một câu, ai đúng trước được điểm ---------- */
       race: async (k, S, score) => {
         if (k === 1) {
-          if (clock.tm) clock.tm.stop(); sh.setActive(-1); clearLayer();
+          if (clock.tm) clock.tm.stop(); sh.setActive(-1); clearLayer(); NS.sfx('race');
           await new Promise(ok => setFull(h('div', { class: 'tcov' }, h('b', {}, '🤝 BẰNG ĐIỂM!'), h('p', { class: 'big' }, '⚡ Đấu nhanh ' + RULE.raceN + ' câu'), h('p', {}, 'Hai bạn cùng một câu. Ai bấm đúng trước được 1 điểm.'), h('p', {}, 'Bấm sai thì mất quyền trả lời câu đó.'), h('p', {}, 'Ai nhiều điểm hơn thắng chung cuộc.'), h('div', { class: 'tynb' }, h('button', { type: 'button', class: 'green', onclick: () => { if (!sh.paused) ok(); } }, 'Cả hai sẵn sàng ▶'))), 'gate')); if (sh.dead) return -1;
           for (const n of [3, 2, 1]) { NS.sfx('tick'); await announce(900, 'count', () => [h('b', {}, 'Chuẩn bị...'), h('strong', { class: 'tnum3' }, String(n))]); if (sh.dead) return -1; }
         }
@@ -871,7 +873,7 @@ NS.games.push({
       roundEnd: async (r, res, S) => {
         turnOf = -1; if (clock.tm) clock.tm.stop(); sh.setActive(-1); [0, 1].forEach(t => { say(t); panel[t].el.classList.remove('on'); }); upd(S);
         const w = res.winner; if (res.by === 'line') { V.win = res.cells; V.winT = performance.now(); res.cells.forEach((c, k) => { const [x, y] = centre(c); burst(x, y, 10, ['#fff4b0', '#ffd85c', '#ff8c28'], 70); }); }
-        NS.sfx('win'); if (!(await wait(res.by === 'line' ? 2600 : 1800))) return;
+        NS.sfx(w < 0 ? 'draw' : 'roundwin'); if (!(await wait(res.by === 'line' ? 2600 : 1800))) return;
         const draw = w < 0, why = res.by === 'line' ? 'Nối được ' + RULE.line + ' ô liền nhau!' : (res.end === 'full' ? 'Kín bàn cờ. ' : res.end === 'turns' ? 'Hết lượt đặt. ' : 'Hết giờ. ') + (res.by === 'count' ? 'Nhiều quân hơn: ' + res.count[w] + ' so với ' + res.count[1 - w] : res.by === 'chain' ? 'Bằng quân, chuỗi dài hơn: ' + res.chain[w] + ' so với ' + res.chain[1 - w] : 'Bằng quân, bằng chuỗi');
         const bonusTxt = ' · +' + res.pts + (draw ? ' điểm mỗi bạn' : ' điểm');
         await new Promise(ok => both(() => h('div', { class: 'tban end' + (draw ? '' : ' t' + w) }, h('b', {}, draw ? '🤝 Hiệp ' + r + ' hòa!' : who(w) + ' thắng hiệp ' + r), h('small', {}, why + bonusTxt), h('div', { class: 'tsc' }, h('span', { class: 't0' }, ic(0) + ' ' + S.wins[0]), ' : ', h('span', { class: 't1' }, S.wins[1] + ' ' + ic(1))), h('button', { type: 'button', class: 'green', onclick: () => { if (!sh.paused) ok(); } }, r < ROUNDS ? 'Hiệp ' + (r + 1) + ' ▶' : '🏆 Xem kết quả')), 'ban hold')); /* dùng click: bấm kiểu pointerdown thì cú chạm lọt xuống nút của bảng kết quả và tự thoát */
@@ -880,7 +882,7 @@ NS.games.push({
     };
     NS.tacticsRun(ui, { numbered, places: +o.places || RULE.places, rounds: ROUNDS }).then(r => {
       if (sh.dead || !r) return;
-      sh.result({ scores: r.points, tie: r.winner === 0 ? [1, 0] : [0, 1], detail: [0, 1].map(t => 'Thang 10 · thắng hiệp: ' + r.roundPts[t] + ' · đúng ' + r.right[t] + '/' + r.asked[t] + ' (' + Math.round(r.asked[t] ? r.right[t] * 100 / r.asked[t] : 0) + '%): ' + r.grades[t] + (r.race ? ' · đấu nhanh: ' + r.race[t] : '')), stats, wrong: [...wrongWords.values()] });
+      sh.result({ sfx: 'matchwin', scores: r.points, tie: r.winner === 0 ? [1, 0] : [0, 1], detail: [0, 1].map(t => 'Thang 10 · thắng hiệp: ' + r.roundPts[t] + ' · đúng ' + r.right[t] + '/' + r.asked[t] + ' (' + Math.round(r.asked[t] ? r.right[t] * 100 / r.asked[t] : 0) + '%): ' + r.grades[t] + (r.race ? ' · đấu nhanh: ' + r.race[t] : '')), stats, wrong: [...wrongWords.values()] });
 
       const d = sh.el.querySelector('.govl .gdlg'); if (d) d.prepend(h('img', { class: 'tcup', src: A.cupURL(r.winner), alt: 'Cúp vô địch' }));
     }).catch(e => { if (!sh.dead) console.error(e); });
