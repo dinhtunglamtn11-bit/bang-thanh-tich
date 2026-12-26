@@ -38,7 +38,7 @@ NS.games.push({
     { key: 'peek', type: 'cards', label: '👁 Số lần ngửa cả bộ bài để xem lại (mỗi lần 10 giây)', def: 2, show: o => o.seat === 'both' && o.deck === 'numbered', choices: [[1, '1 lần'], [2, '2 lần'], [3, '3 lần']] },
     { key: 'hold', type: 'toggle', label: '✋ Nhấn giữ lá úp của mình để đọc hiệu ứng (chữ nhỏ, thả tay là mất)', def: false, show: o => o.seat === 'both' && o.deck === 'numbered' },
     { type: 'head', label: '② Câu hỏi' },
-    { key: 'qset', label: 'Bộ câu hỏi', type: 'select', choices: [['e5', '📘 Ôn HK1 lớp 5 (đề cương)'], ['vocab', '📚 Kho từ vựng']], def: 'e5' },
+    { key: 'qset', label: 'Bộ câu hỏi', type: 'select', choices: [['mix', '🔀 Cả hai: ngữ pháp HK1 + từ vựng'], ['e5', '📘 Ngữ pháp HK1'], ['vocab', '📚 Kho từ vựng']], def: 'mix' },
     { key: 'kind', label: 'Hỏi kiểu nào khi đặt quân?', type: 'select', choices: [['listen', '🎧 Nghe, chọn nghĩa'], ['read', '👀 Đọc từ, chọn nghĩa'], ['type', '⌨️ Nhìn nghĩa, gõ từ'], ['mix', '🎲 Trộn cả ba kiểu']], def: 'listen' },
     { key: 'normal', label: 'Số giây trả lời (5–180)', type: 'number', min: 5, max: 180, def: 15 },
     { key: 'hard', label: 'Số giây cho Đột kích, Phá hủy, Hoán đổi: đọc mô tả tiếng Anh, chọn từ (5–180)', type: 'number', min: 5, max: 180, def: 20 },
@@ -308,11 +308,17 @@ NS.games.push({
 
     /* ---------- câu hỏi ---------- */
     const toRead = q => { if (q && q.listen) { q.listen = false; const w = q.say || (q.word && q.word.text); if (w) { q.stem = 'Nghĩa của "' + w + '" là gì?'; q.sub = q.word && q.word.ipa ? '/' + q.word.ipa + '/' : ''; } } return q; };
-    const e5 = o.qset !== 'vocab' && !!NS.bankQ;
+    /* nguồn câu: ngữ pháp HK1, kho từ vựng, hoặc trộn (mỗi câu chọn ngẫu nhiên một bên, bên kia dự phòng) */
+    const fromSet = (lv, custom) => {
+      const own = NS.customTacticsQ && NS.customTacticsQ(custom); if (own) return own;
+      const set = o.qset || 'mix', bank = () => set !== 'vocab' && NS.bankQ ? NS.bankQ(lv) : null;
+      const first = set === 'e5' || (set === 'mix' && NS.rand() < 0.5);
+      return (first && bank()) || NS.levelQ(lv) || NS.nextMC({ level: 2 }) || bank();
+    };
     const makeQ = hard => {
       let kind = o.kind || 'listen'; if (kind === 'mix') kind = NS.pick(['listen', 'read', 'type']);
       const lv = hard ? 2 : kind === 'type' ? 0 : 1;
-      let q = (NS.customTacticsQ && NS.customTacticsQ(lv)) || (e5 && NS.bankQ(lv)) || NS.levelQ(lv) || NS.nextMC({ level: 2 });
+      let q = fromSet(lv, lv);
       if (q && q.kind === 'mc' && (hard || kind === 'read' || !NS.hasTTS())) q = toRead(q);
       return q;
     };
@@ -834,7 +840,7 @@ NS.games.push({
           await new Promise(ok => setFull(h('div', { class: 'tcov' }, h('b', {}, '🤝 BẰNG ĐIỂM!'), h('p', { class: 'big' }, '⚡ Đấu nhanh ' + RULE.raceN + ' câu'), h('p', {}, 'Hai bạn cùng một câu. Ai bấm đúng trước được 1 điểm.'), h('p', {}, 'Bấm sai thì mất quyền trả lời câu đó.'), h('p', {}, 'Ai nhiều điểm hơn thắng chung cuộc.'), h('div', { class: 'tynb' }, h('button', { type: 'button', class: 'green', onclick: () => { if (!sh.paused) ok(); } }, 'Cả hai sẵn sàng ▶'))), 'gate')); if (sh.dead) return -1;
           for (const n of [3, 2, 1]) { NS.sfx('tick'); await announce(900, 'count', () => [h('b', {}, 'Chuẩn bị...'), h('strong', { class: 'tnum3' }, String(n))]); if (sh.dead) return -1; }
         }
-        let x = null; for (let i = 0; i < 12 && !(x && x.kind === 'mc'); i++) x = toRead((NS.customTacticsQ && NS.customTacticsQ(1)) || (e5 && NS.bankQ(1)) || NS.levelQ(1) || NS.nextMC({ level: 2 }));
+        let x = null; for (let i = 0; i < 12 && !(x && x.kind === 'mc'); i++) x = toRead(fromSet(1, 1));
         if (!x || x.kind !== 'mc') { sh.toast('Không tạo được câu hỏi: hãy kiểm tra kho từ vựng.'); return k % 2; }
         return new Promise(res => {
           const locked = [false, false], head = (k <= RULE.raceN ? 'Câu ' + k + '/' + RULE.raceN : 'Câu quyết định') + ' · tỉ số ' + score[0] + ' – ' + score[1]; let done = false, tm = null;

@@ -11,7 +11,7 @@ async function test(name,fn){ log('• '+name); try{ await fn(); }catch(e){ fail
 (async()=>{
 NS.setVocab(NS.SAMPLE_VOCAB,'mẫu'); NS.cfg.topics=[]; NS.cfg.phrases=true;
 
-await test('Ngân hàng câu hỏi ôn HK1 lớp 5',()=>{
+await test('Ngân hàng câu hỏi ngữ pháp HK1',()=>{
   const B=NS.bank; ok(B.length>=1000,'đủ 1000 câu: '+B.length); ok([0,1,2].every(l=>B.filter(x=>x.level===l).length>=80),'đủ cả 3 mức');
   const bad=B.filter(x=>x.kind==='type'?!/^[A-Za-z' -]+$/.test(x.correct):(x.wrong.length<2||x.wrong.includes(x.correct)||new Set([x.correct,...x.wrong].map(s=>s.toLowerCase())).size!==x.wrong.length+1||[x.correct,...x.wrong].some(s=>!s||/undefined/.test(s))||/undefined/.test(x.stem+x.sub)));
   ok(!bad.length,'câu lỗi: '+JSON.stringify(bad.slice(0,4)));
