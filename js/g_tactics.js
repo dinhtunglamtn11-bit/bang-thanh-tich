@@ -635,7 +635,7 @@ NS.games.push({
               !canSwap ? null : act(pair ? 'pickbad' : '', pair ? 'Thôi đổi' : '🔄 Đổi', !pair && !on && !free, () => { seen = id; if (pair) unswap(); else { if (on) unrestore(); pairs.push({ out: id, inn: null }); } }),
               canRestore ? act(on ? 'green' : '', on ? 'Thôi hồi' : '♻️ Hồi', !on && (left(id) > 0 || (!pair && !free)), () => { seen = id; if (on) unrestore(); else { if (pair) unswap(); back.push(id); } }) : null));
         });
-        const pool = !canSwap ? null : grouped(pool.filter(id => !deck.includes(id)), id => {
+        const others = !canSwap ? null : grouped(pool.filter(id => !deck.includes(id)), id => {
           const pair = pairs.find(p => p.inn === id), k = pairs.indexOf(pair);
           return card(id, pair ? 'sel' : pairs.length ? '' : 'wait', '', CARD[id].short, pair ? ['good', '✔ LẤY' + (limit > 1 ? ' ' + (k + 1) : '')] : null, () => {
             if (pair) pair.inn = null; else if (pairs.length) (pairs.find(p => !p.inn) || pairs[pairs.length - 1]).inn = id; });
@@ -649,7 +649,7 @@ NS.games.push({
           h('div', { class: 'tstep on' }, h('span', {}, !canSwap ? 'Chỉ hồi lá: tối đa 2 lá đã hết lượt' : canRestore ? 'Bạn có ' + limit + ' suất: đổi hoặc hồi, trộn được' : 'Bạn được đổi 1 lá'), canRestore ? h('b', {}, '· còn ' + free) : null),
           h('div', { class: 'tchand' }, hand),
           canSwap ? h('div', { class: 'tstep' + (waiting ? ' on' : '') }, h('span', {}, waiting ? '👇 Chạm lá MỚI muốn lấy' : 'Các lá khác (bấm "Đổi" ở trên rồi chọn)')) : null,
-          pool, h('div', { class: 'tsum' }, sum), info,
+          others, h('div', { class: 'tsum' }, sum), info,
           h('div', { class: 'tdbot' }, NS.tap(ok, () => { if (!waiting) done(n ? { swap: pairs.map(p => [p.out, p.inn]), restore: back.slice() } : null); })));
         if (host.isConnected) fit(host);
       };
