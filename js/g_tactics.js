@@ -41,9 +41,9 @@ const isAway = (o, key) => { if (o[key] !== undefined) return !!o[key]; return A
 /* ba kiểu chơi chọn nhanh; không đụng tới cách ngồi và nguồn câu hỏi */
 const EASY_OFF = ['seize', 'swap', 'move', 'counter'];
 const PRESETS = [
-  { name: '🌱 Làm quen', text: '3 hiệp, nhiều thời gian, ít lá khó', set: { deck: 'open', rounds: 3, places: 10, roundMin: 6, normal: 25, hard: 35, choose: 20, react: 15, cards: T.IDS.filter(id => !EASY_OFF.includes(id)), boxes: true, banPick: true } },
-  { name: '⚔️ Chuẩn', text: '3 hiệp, đủ 14 lá', set: { deck: 'open', rounds: 3, places: 10, roundMin: 4, normal: 15, hard: 20, choose: 15, react: 10, cards: T.IDS.slice(), boxes: true, banPick: true } },
-  { name: '👑 Cao thủ', gift: true, text: '5 hiệp, bài úp, giờ gấp', set: { deck: 'numbered', peek: 1, rounds: 5, places: 10, roundMin: 4, normal: 10, hard: 15, choose: 10, react: 7, cards: T.IDS.slice(), boxes: true, banPick: true } }
+  { name: '🌱 Làm quen', text: '3 hiệp, nhiều thời gian, ít lá khó', set: { deck: 'open', rounds: 3, places: 10, roundMin: 6, normal: 25, hard: 35, choose: 20, pickTime: 90, react: 15, cards: T.IDS.filter(id => !EASY_OFF.includes(id)), boxes: true, banPick: true } },
+  { name: '⚔️ Chuẩn', text: '3 hiệp, đủ 14 lá', set: { deck: 'open', rounds: 3, places: 10, roundMin: 4, normal: 15, hard: 20, choose: 15, pickTime: 60, react: 10, cards: T.IDS.slice(), boxes: true, banPick: true } },
+  { name: '👑 Cao thủ', gift: true, text: '5 hiệp, bài úp, giờ gấp', set: { deck: 'numbered', peek: 1, rounds: 5, places: 10, roundMin: 4, normal: 10, hard: 15, choose: 10, pickTime: 40, react: 7, cards: T.IDS.slice(), boxes: true, banPick: true } }
 ];
 
 /* ---------- thẻ "Lá bài" trong hộp cài đặt: xếp theo nhóm, lọc, viền màu theo mức câu hỏi, chạm để xem lá to ---------- */
@@ -130,6 +130,7 @@ NS.games.push({
     { key: 'roundMin', label: 'Số phút mỗi hiệp (1–20)', type: 'number', min: 1, max: 20, def: 4 },
     { key: 'places', label: 'Số lượt đặt quân mỗi bạn trong một hiệp (3–30, dùng lá không tính)', type: 'number', min: 3, max: 30, def: 10 },
     { key: 'choose', label: 'Số giây chọn ô hoặc lá (5–120)', type: 'number', min: 5, max: 120, def: 15 },
+    { key: 'pickTime', label: 'Số giây chọn bài, đổi lá, cấm – chọn (10–300, ghi 0 là không giới hạn)', type: 'number', min: 0, max: 300, def: 60 },
     { key: 'react', label: 'Số giây quyết định lá phản ứng (3–60)', type: 'number', min: 3, max: 60, def: 10 },
     { key: 'raceN', label: 'Hòa chung cuộc thì đấu nhanh mấy câu (3–30)', type: 'number', min: 3, max: 30, def: 10 },
     { key: 'coin', label: 'Tung xu xem ai đi trước (tắt thì máy tự bốc)', type: 'toggle', def: true },
@@ -148,6 +149,7 @@ NS.games.push({
     const o = ctx.opt;
     const openGuide = () => { const was = sh.paused; sh.paused = true; const close = () => { sh.closeOverlay(); if (was) sh.openPause(); else sh.paused = false; }; sh.overlay(h('div', { class: 'gdlg wide' }, h('h2', {}, '📖 Hướng dẫn'), NS.tacticsGuide(), h('button', { class: 'green', type: 'button', onclick: close }, '◀ Đã hiểu, quay lại'))); sh._backFn = close; };
     const sh = NS.shell(ctx.root, { title: '👑 Đại Chiến Vương Quyền', fullscreen: true, onRestart: ctx.restart, onExit: () => { NS.fullscreen.exit(); ctx.exit(); }, onGuide: openGuide, guideLabel: '📖 Luật chơi và các lá bài', synth: true });
+    sh.el.classList.add('slim'); /* thanh tên thu gọn, nhường chỗ cho bàn chơi */
     const turnMode = o.seat === 'turn', numbered = !turnMode && o.deck === 'numbered', ROUNDS = +o.rounds === 5 ? 5 : 3;
     const chooseMs = (+o.choose || RULE.chooseMs / 1000) * 1000, confirmTap = o.confirm !== false;
     const normalMs = (+o.normal || RULE.normalMs / 1000) * 1000, hardMs = (+o.hard || RULE.hardMs / 1000) * 1000;
@@ -155,6 +157,7 @@ NS.games.push({
     const roundMs = (+o.roundMin || RULE.roundMs / 60000) * 60000, reactMs = (+o.react || RULE.reactMs / 1000) * 1000, raceN = +o.raceN || RULE.raceN;
     const pool = Array.isArray(o.cards) && o.cards.filter(id => T.IDS.includes(id)).length >= RULE.minPool ? T.IDS.filter(id => o.cards.includes(id)) : T.IDS;
     const boxesOn = o.boxes !== false;
+    const pickSec = o.pickTime == null || o.pickTime === '' ? 60 : +o.pickTime, pickMs = pickSec > 0 ? Math.max(10, pickSec) * 1000 : 0;
     const away = key => isAway(o, key);
     let holder = -1; /* chơi theo lượt: ai đang cầm máy */
     let boxBlast = false; /* đòn đang tới là từ ô "?" */
@@ -494,14 +497,23 @@ NS.games.push({
     /* mk(id) vẽ một lá trong danh sách ids; nhóm không còn lá nào thì ẩn */
     const grouped = (ids, mk) => h('div', { class: 'tgroups' }, T.GROUPS.map(gr => { const list = gr.cards.filter(id => ids.includes(id)); return list.length ? h('section', { class: 'tgroup g-' + gr.key }, h('h3', {}, gr.name), h('div', {}, list.map(mk))) : null; }).filter(Boolean));
     const screen = (t, cls) => h('div', { class: 'tdraft ' + cls + ' t' + t + (split && t === 1 ? ' flip' : '') });
+    /* đếm ngược khi chọn bài. el = null nếu không giới hạn */
+    const countdown = onEnd => {
+      if (!pickMs) return { el: null, stop() {} };
+      const el = h('div', { class: 'tclock', role: 'timer' }), set = l => { el.textContent = '⏱ ' + Math.max(0, Math.ceil(l / 1000)); el.classList.toggle('low', l <= 10000); };
+      const tm = NS.timer(pickMs, l => { set(l); if (l > 0 && l <= 3000 && l % 1000 === 0) NS.sfx('tick'); }, onEnd);
+      set(pickMs); return { el, stop: tm.stop };
+    };
     const draftOne = t => new Promise(res => {
       const sel = [], els = {}, info = h('div', { class: 'tdinfo tdmore' }), slots = h('div', { class: 'tdslots' }), okb = h('button', { type: 'button', class: 'green' });
       const show = id => detail(info, id, numbered ? 'Thứ tự bạn chọn là **số 1 đến 4**. Nhớ kỹ số nào là lá gì, vào trận bài sẽ úp!' : 'Bấm vào lá để xem và chọn. Mỗi hiệp **mỗi lá chỉ dùng 1 lần**; ' + (ROUNDS === 5 ? '3 hiệp đầu' : 'cả trận') + ' được 2 lần (Tịch thu 3 lần).');
       const paint = () => { pool.forEach(id => { const k = sel.indexOf(id); els[id].classList.toggle('sel', k >= 0); els[id].querySelector('i').textContent = k >= 0 ? String(k + 1) : ''; }); okb.textContent = sel.length === RULE.deck ? '✔ Chốt bộ bài' : 'Đã chọn ' + sel.length + '/4'; okb.disabled = sel.length !== RULE.deck; slots.innerHTML = ''; for (let i = 0; i < RULE.deck; i++) { const e = sel[i] ? img(sel[i]) : h('span', {}, String(i + 1)); slots.append(numbered ? h('div', { class: 'tnslot' }, e, h('b', {}, String(i + 1))) : e); } };
       const cards = grouped(pool, id => (els[id] = NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; const k = sel.indexOf(id); show(id); if (k >= 0) sel.splice(k, 1); else if (sel.length < RULE.deck) sel.push(id); else { detail(info, null, '**Đã đủ 4 lá.** Bỏ một lá trước nhé.'); NS.sfx('nope'); return; } NS.sfx('flip'); paint(); })));
       const pre = h('div', { class: 'tdpre' }, h('span', {}, 'Bộ gợi ý:'), T.PRESET.filter(p => p.cards.every(c => pool.includes(c))).map(p => NS.tap(h('button', { type: 'button', class: 'small' }, p.name), () => { if (sh.paused) return; sel.length = 0; sel.push(...p.cards); NS.sfx('flip'); show(null); paint(); })));
-      NS.tap(okb, () => { if (sh.paused || sel.length !== RULE.deck) return; setFull(null); res(sel.slice()); });
-      const host = screen(t, 'tsel'); host.append(h('h2', {}, who(t) + ' · chọn 4 lá'), cards, info, h('div', { class: 'tdbot' }, slots, pre, okb));
+      const done = () => { time.stop(); setFull(null); res(sel.slice()); };
+      NS.tap(okb, () => { if (sh.paused || sel.length !== RULE.deck) return; done(); });
+      const time = countdown(() => { sel.push(...NS.shuffle(pool.filter(id => !sel.includes(id))).slice(0, RULE.deck - sel.length)); sh.toast('⏱ Hết giờ: máy chọn giúp cho đủ 4 lá'); done(); });
+      const host = screen(t, 'tsel'); host.append(h('h2', {}, who(t) + ' · chọn 4 lá'), cards, info, h('div', { class: 'tdbot' }, slots, pre, okb), time.el || '');
       setFull(host, 'draft'); show(null); paint();
     });
 
@@ -520,20 +532,24 @@ NS.games.push({
         els[id] = x;
         return NS.tap(x, () => { if (sh.paused) return; detail(info, id); NS.sfx('flip'); sel = can ? id : null; pool.forEach(k => els[k] && els[k].classList.toggle('sel', k === sel)); okb.disabled = !sel; });
       });
-      NS.tap(okb, () => { if (sh.paused || !sel) return; setFull(null); res(sel); });
+      const done = id => { time.stop(); setFull(null); res(id); };
+      NS.tap(okb, () => { if (sh.paused || !sel) return; done(sel); });
+      const time = countdown(() => { sh.toast('⏱ Hết giờ: máy chọn giúp'); done(sel || NS.shuffle(d.list.slice())[0]); });
       const step = d.kind === 'first' ? 0 : ban || d.kind === 'replace' ? (d.banned.length > 2 ? 3 : 1) : d.banned.length > 2 ? 4 : 2;
       detail(info, null, hint);
       const host = screen(t, 'tsel tban-pick' + (ban ? ' banning' : ''));
-      host.append(h('h2', {}, who(t) + ' · ' + title), h('div', { class: 'tprog' }, ['Lá đầu', 'Cấm 1', 'Chọn 2', 'Cấm 2', 'Chọn 3'].map((n, i) => h('span', { class: i === step ? 'on' : i < step ? 'done' : '' }, n))), h('div', { class: 'tnote' }, draftNotes.slice(-2).map(x => h('span', {}, x))), h('div', { class: 'thands' }, hand(0), hand(1)), cards, info, h('div', { class: 'tdbot' }, okb));
+      host.append(h('h2', {}, who(t) + ' · ' + title), h('div', { class: 'tprog' }, ['Lá đầu', 'Cấm 1', 'Chọn 2', 'Cấm 2', 'Chọn 3'].map((n, i) => h('span', { class: i === step ? 'on' : i < step ? 'done' : '' }, n))), h('div', { class: 'tnote' }, draftNotes.slice(-2).map(x => h('span', {}, x))), h('div', { class: 'thands' }, hand(0), hand(1)), cards, info, h('div', { class: 'tdbot' }, okb), time.el || '');
       setFull(host, 'draft');
     });
     /* mỗi bạn chọn kín 1 lá "át" được 2 lượt */
     const acePick = (t, hand) => new Promise(res => {
       let sel = null; const info = h('div', { class: 'tdinfo tdmore' }), okb = h('button', { type: 'button', class: 'green' }, '✔ Chốt lá át'); okb.disabled = true;
       const els = hand.map(id => NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; sel = id; NS.sfx('flip'); detail(info, id); els.forEach((x, i) => { x.classList.toggle('sel', hand[i] === id); x.querySelector('i').textContent = hand[i] === id ? '★' : ''; }); okb.disabled = false; }));
-      NS.tap(okb, () => { if (sh.paused || !sel) return; setFull(null); res(sel); });
+      const done = id => { time.stop(); setFull(null); res(id); };
+      NS.tap(okb, () => { if (sh.paused || !sel) return; done(sel); });
+      const time = countdown(() => { sh.toast('⏱ Hết giờ: máy chọn giúp lá át'); done(sel || NS.shuffle(hand.slice())[0]); });
       detail(info, null, 'Lá át được **dùng 2 lần**, các lá còn lại **1 lần**. ' + (boxesOn ? 'Bạn còn được tặng thêm lá **🎲 Ô bí mật**.' : ''));
-      const host = screen(t, 'tsel tace'); host.append(h('h2', {}, who(t) + ' · chọn lá "át"'), h('div', { class: 'tchand' }, els), info, h('div', { class: 'tdbot' }, okb));
+      const host = screen(t, 'tsel tace'); host.append(h('h2', {}, who(t) + ' · chọn lá "át"'), h('div', { class: 'tchand' }, els), info, h('div', { class: 'tdbot' }, okb), time.el || '');
       setFull(host, 'draft');
     });
     const reveal = decks => new Promise(res => {
@@ -619,7 +635,8 @@ NS.games.push({
       /* pairs: lá bỏ đi và lá lấy về · back: lá được hồi 1 lượt. Mỗi cái tốn 1 suất */
       const pairs = [], back = []; let seen = null;
       const host = screen(t, 'tchange');
-      const done = change => { if (sh.paused) return; setFull(null); res(change); };
+      const done = change => { if (sh.paused) return; time.stop(); setFull(null); res(change); };
+      const time = countdown(() => { sh.toast('⏱ Hết giờ: giữ nguyên bài'); done(null); });
       const left = id => T.leftOf(S, t, id);
       const card = (id, cls, badge, label, tag, onTap) => NS.tap(h('button', { type: 'button', class: 'tdcard ' + cls, 'aria-label': CARD[id].name }, img(id), h('i', {}, badge), tag ? h('em', { class: 'ttag ' + tag[0] }, tag[1]) : null, h('small', {}, label)), () => { if (sh.paused) return; NS.sfx('flip'); seen = id; onTap(); paint(); });
       const uses = id => h('strong', {}, left(id) ? 'còn ' + left(id) + ' lượt' : 'HẾT LƯỢT');
@@ -650,7 +667,7 @@ NS.games.push({
           h('div', { class: 'tchand' }, hand),
           canSwap ? h('div', { class: 'tstep' + (waiting ? ' on' : '') }, h('span', {}, waiting ? '👇 Chạm lá MỚI muốn lấy' : 'Các lá khác (bấm "Đổi" ở trên rồi chọn)')) : null,
           others, h('div', { class: 'tsum' }, sum), info,
-          h('div', { class: 'tdbot' }, NS.tap(ok, () => { if (!waiting) done(n ? { swap: pairs.map(p => [p.out, p.inn]), restore: back.slice() } : null); })));
+          h('div', { class: 'tdbot' }, NS.tap(ok, () => { if (!waiting) done(n ? { swap: pairs.map(p => [p.out, p.inn]), restore: back.slice() } : null); })), time.el || '');
         if (host.isConnected) fit(host);
       };
       setFull(host, 'draft'); paint();

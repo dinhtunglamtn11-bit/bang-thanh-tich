@@ -390,3 +390,19 @@
 .g-royal .gcount{font-size:19px;color:#ffe27a}
 @media (max-width:640px){.g-royal .gpresets{grid-template-columns:1fr}.gmodal.g-royal .gbox{padding:16px 12px}}
 .g-royal .ctile em{font-style:normal;font-size:15px;line-height:1.05;color:#1a0b04;background:#ffc83c;padding:1px 5px}
+/* đồng hồ chọn bài ở góc trên phải (màn xoay thì theo phía người chọn) */
+.tdraft{position:relative}
+.tdraft>.tclock{position:absolute;top:6px;right:8px;margin:0;z-index:2;padding:4px 12px;font-size:30px;line-height:1.1;background:#0c0e1a;color:#ffe27a;border:3px solid #ffe27a;font-variant-numeric:tabular-nums}
+.tdraft>.tclock.low{color:#ff6b6b;border-color:#ff6b6b;animation:tclk 1s steps(2) infinite}
+@keyframes tclk{50%{background:#5c1c34}}
+@media (max-width:560px),(max-height:520px){.tdraft>.tclock{font-size:20px;padding:2px 7px;top:3px;right:3px}}
+/* thanh trên cùng gọn: một hàng thấp */
+.gshell.slim .gbar{gap:6px;padding:3px 8px;border-bottom-width:2px}
+.gshell.slim .tbox{padding:1px 10px;border-width:3px}
+.gshell.slim .ticon{font-size:22px}.gshell.slim .tname{font-size:19px}.gshell.slim .tpts{font-size:26px;line-height:1}
+.gshell.slim .gmid{flex-direction:row;gap:10px}
+.gshell.slim .gtitle{font-size:17px}.gshell.slim .ginfo{font-size:18px;min-height:0}
+.gshell.slim .gmbtns{display:flex;gap:4px}.gshell.slim .gmid .small{margin:0;min-height:36px;padding:2px 10px}
+@media (max-width:900px){.gshell.slim .gtitle{display:none}}
+@media (max-width:700px){.gshell.slim .gbar{grid-template-columns:1fr 1fr}.gshell.slim .gmid{grid-column:1/-1;order:3}}
+@media (max-width:700px){.gshell.slim .tname small{display:none}}
