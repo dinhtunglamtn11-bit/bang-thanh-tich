@@ -11,6 +11,21 @@ async function test(name,fn){ log('• '+name); try{ await fn(); }catch(e){ fail
 (async()=>{
 NS.setVocab(NS.SAMPLE_VOCAB,'mẫu'); NS.cfg.topics=[]; NS.cfg.phrases=true;
 
+await test('Tùy chỉnh: lá được dùng, ô "?", cấm – chọn, tung xu',async()=>{
+  const T=NS.TAC, few=T.IDS.filter(id=>!['seize','swap','move'].includes(id)); /* 11 lá */
+  async function play(o){ const seen={ban:0,box:0,toss:0,lists:[]};
+    const pick=l=>l[Math.floor(Math.random()*l.length)];
+    const ui={ draft:async()=>[few.slice(0,4),few.slice(4,8)], toss:async()=>{seen.toss++; return 0;}, ask:async()=>true,
+      chooseAction:async(t,S)=>{const l=T.placeFor(S,t); return l.length&&S.places[t]?{type:'cell',cell:pick(l)}:{type:'pass'};},
+      chooseEffect:async(t,id,S,l)=>pick(l), askShield:async()=>null, askSecond:async()=>null, timeUp:()=>false, race:async()=>0,
+      draftMove:async(t,d)=>{ seen.lists.push(...d.list); if(d.kind==='ban') seen.ban++; return pick(d.list); }, pickAce:async(t,h)=>h[0], chooseBox:async(t,S,l)=>{seen.box++; return pick(l);} };
+    const r=await NS.tacticsRun(ui,Object.assign({rounds:5,cards:few},o)); seen.r=r; return seen; }
+  for(let i=0;i<20;i++){ const a=await play({}); ok(a.r&&a.ban===4&&a.lists.every(x=>few.includes(x)),'đủ 11 lá: cấm – chọn chỉ trong lá được bật'); }
+  const b=await play({boxes:false,banPick:false,coin:false,raceN:3}); ok(b.r&&b.ban===0&&b.box===0&&b.toss===0,'tắt cấm – chọn, ô "?", tung xu: '+[b.ban,b.box,b.toss]);
+  ok(!b.r.race||b.r.race[0]+b.r.race[1]>=3,'số câu đấu nhanh theo cài đặt');
+  const c=await play({cards:few.slice(0,8)}); ok(c.r&&c.ban===0,'dưới 11 lá thì không cấm – chọn');
+});
+
 await test('Âm thanh Chiếm Ô',async()=>{
   const src=await (await fetch('../js/g_tactics.js',{cache:'no-store'})).text();
   const need='double destroy block fort seal recall strike swap move trapset trapped seize shield counter second boxset spin extra freeze bomb jam turn0 turn1 handover attacked warn whistle timeout nope roundwin draw matchwin race ban pick'.split(' ');

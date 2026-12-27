@@ -15,40 +15,73 @@ const INFO = id => CARD[id] || Object.assign({ after: id === 'xrecall' ? 'mycard
 NS.tacticsGuide = function () {
   const sec = (t, n) => h('div', { class: 'gsec' }, h('h3', {}, t), n), ul = a => h('ul', {}, a.map(x => h('li', {}, x)));
   return h('div', { class: 'gguide' },
-    sec('🎯 Cách chơi', ul(['Đầu trận tung xu: một bạn chọn Mặt Trời hoặc Mặt Trăng (hai bạn thay phiên nhau được chọn), bạn kia nhận mặt còn lại. Xu ra mặt của ai thì người đó đi trước hiệp 1; hiệp 2–4 đổi lượt, hiệp 5 tung xu lại.', 'Mỗi lượt làm một việc: chọn một ô trống (chạm lại để chốt) rồi trả lời câu hỏi, hoặc kích hoạt một lá.', 'Nối 4 quân liền nhau theo hàng, cột hoặc đường chéo thì thắng hiệp ngay.', 'Mỗi hiệp, mỗi bạn có một số lượt đặt quân (chọn lúc bắt đầu, mặc định ' + RULE.places + '). Chọn ô đặt thường tốn 1 lượt, kể cả trả lời sai hay hết giờ; dùng lá không tốn.', 'Chọn lúc bắt đầu: trận 3 hiệp hoặc 5 hiệp. Chơi đủ số hiệp. Hiệp kết thúc khi có 4 quân liền nhau, kín bàn, cả hai hết lượt đặt hoặc hết 4 phút.', '🏆 Thang điểm 10: thắng hiệp tối đa 6 điểm (3 hiệp: mỗi hiệp 2 điểm; 5 hiệp: hiệp 1–4 mỗi hiệp 1 điểm, hiệp 5 được 2 điểm) + trả lời đúng tối đa 4 điểm (đúng từ 90%: 4 · từ 75%: 3 · từ 60%: 2 · từ 40%: 1). Hiệp hòa thì chia đôi điểm của hiệp đó (hiệp đáng 1 điểm: mỗi bạn 0.5; hiệp đáng 2 điểm: mỗi bạn 1). Hết trận mà bằng điểm thì đấu nhanh 10 câu: hai bạn cùng một câu, ai đúng trước được điểm, bấm sai thì mất quyền câu đó; còn bằng thì hỏi tiếp đến khi hơn nhau. Trên đầu màn hình chỉ hiện điểm thắng hiệp, điểm trả lời cộng khi hết trận.', 'Hết giờ hoặc kín bàn: so số quân, rồi so chuỗi dài nhất, vẫn bằng thì hiệp hòa.'])),
+    sec('🎯 Cách chơi', ul(['Đầu trận tung xu: một bạn chọn Mặt Trời hoặc Mặt Trăng (hai bạn thay phiên nhau được chọn), bạn kia nhận mặt còn lại. Xu ra mặt của ai thì người đó đi trước hiệp 1; hiệp 2–4 đổi lượt, hiệp 5 tung xu lại.', 'Mỗi lượt làm một việc: chọn một ô trống (chạm lại để chốt) rồi trả lời câu hỏi, hoặc kích hoạt một lá.', 'Nối 4 quân liền nhau theo hàng, cột hoặc đường chéo thì thắng hiệp ngay.', 'Mỗi hiệp, mỗi bạn có một số lượt đặt quân (chọn lúc bắt đầu, mặc định ' + RULE.places + '). Chọn ô đặt thường tốn 1 lượt, kể cả trả lời sai hay hết giờ; dùng lá không tốn.', 'Chọn lúc bắt đầu: trận 3 hiệp hoặc 5 hiệp. Chơi đủ số hiệp. Hiệp kết thúc khi có 4 quân liền nhau, kín bàn, cả hai hết lượt đặt hoặc hết giờ hiệp (mặc định 4 phút).', '🏆 Thang điểm 10: thắng hiệp tối đa 6 điểm (3 hiệp: mỗi hiệp 2 điểm; 5 hiệp: hiệp 1–4 mỗi hiệp 1 điểm, hiệp 5 được 2 điểm) + trả lời đúng tối đa 4 điểm (đúng từ 90%: 4 · từ 75%: 3 · từ 60%: 2 · từ 40%: 1). Hiệp hòa thì chia đôi điểm của hiệp đó (hiệp đáng 1 điểm: mỗi bạn 0.5; hiệp đáng 2 điểm: mỗi bạn 1). Hết trận mà bằng điểm thì đấu nhanh (mặc định 10 câu): hai bạn cùng một câu, ai đúng trước được điểm, bấm sai thì mất quyền câu đó; còn bằng thì hỏi tiếp đến khi hơn nhau. Trên đầu màn hình chỉ hiện điểm thắng hiệp, điểm trả lời cộng khi hết trận.', 'Hết giờ hoặc kín bàn: so số quân, rồi so chuỗi dài nhất, vẫn bằng thì hiệp hòa.'])),
     sec('🎴 Lá chức năng', h('div', {}, ul(['Mỗi bạn chọn 4 lá trong ' + T.IDS.length + ' lá.', 'Trong MỘT hiệp, mỗi lá chỉ dùng được 1 lần. Cả trận dùng được 2 lần (Tịch thu 3 lần). Hiệp 1 chưa dùng thì vẫn còn đủ 2 lượt cho hiệp 2 và 3; đến hiệp 3 chỉ dùng được 1 lần, lượt dư thì bỏ.', 'Hồi bài là ngoại lệ: lá được hồi dùng lại được ngay trong hiệp đó.', 'Chạm lá rồi bấm "Kích hoạt" (nút xám là chưa dùng được). Trả lời sai thì vẫn mất 1 lần dùng.', 'Lá có đặt quân: chọn ô → trả lời đúng → quân được đặt → bảng hiệu ứng hiện ra → chọn mục tiêu. Đặt quân xong đủ 4 là thắng ngay.']), h('div', { class: 'tgcards' }, T.IDS.map(id => h('div', { class: 'tgcard' }, img(id), h('div', {}, h('b', {}, CARD[id].icon + ' ' + CARD[id].name), h('p', {}, CARD[id].desc))))))),
     sec('🔄 Đổi bài giữa các hiệp', ul(['Trước hiệp 2: được đổi 1 lá.', 'Trước hiệp 3: có 2 suất. Mỗi suất đổi 1 lá, hoặc hồi 1 lượt cho 1 lá đã hết lượt (được đổi 1 và hồi 1).', 'Trước hiệp 3 lá mới đổi vào chỉ còn 1 lượt dùng.', 'Trước hiệp 4: chỉ được hồi, tối đa 2 lá đã hết lượt. Không đổi lá.'])),
     sec('❓ Hiệp 4: Ô bí mật', h('div', {}, ul(['Trước lượt đầu, mỗi bạn đặt liền 2 ô "?" lên bàn. Không ai biết trong ô có gì.', 'Lượt đầu của mỗi bạn chưa được đặt quân vào ô "?".', 'Đặt quân vào ô "?" (bằng lượt thường hay bằng lá) thì phải trả lời câu khó. Đúng: hiệu ứng lá làm trước, rồi quay ô "?". Sai hoặc hết giờ: ô thành ô thường. Dính bẫy thì ô vẫn còn dấu "?".', 'Đặt quân đủ 4 liền nhau thì thắng ngay, không quay nữa. Trong 2 ô của một bạn nhiều nhất 1 ô ra hiệu ứng xấu.', 'Lá Di chuyển không đẩy hay nhích quân vào ô "?".', '🧊 Đóng băng và ⛓️ Kẹt tay chỉ khóa lá chủ động, lá phản ứng vẫn dùng được. 💥 Phá thì chủ quân vẫn dùng được Lá chắn hoặc Phản đòn.']), ul(Object.keys(T.BOXFX).map(k => T.BOXFX[k].icon + ' ' + T.BOXFX[k].name + (T.BOXFX[k].good ? '' : ' (xấu)') + ': ' + T.BOXFX[k].text)))),
     sec('🏟️ Hiệp 5: Cấm – chọn', ul(['Bỏ hết bài cũ. Tung xu như đầu trận: ai đoán đúng thì chọn trước, cấm trước và đi trước ở hiệp 5.', 'Mỗi bạn chọn công khai lá đầu tiên (được trùng nhau).', 'Sau đó mỗi bạn lần lượt: cấm → chọn → cấm → chọn, đủ 3 lá. Cấm là bắt buộc.', 'Lần cấm đầu được cấm cả lá đối thủ đang cầm: lá đó cả hai đều mất, ai mất được chọn lá thay ngay (bạn bị cấm chọn trước), lá thay không bị cấm nữa. Lần cấm sau chỉ cấm lá chưa ai chọn.', 'Mỗi lá 1 lượt. Mỗi bạn chọn kín 1 lá "át" được 2 lượt. Tịch thu cũng chỉ 1 lượt như lá thường.', 'Mỗi bạn được tặng thêm lá 🎲 Ô bí mật: biến 1 ô trống thành "?" và đặt quân ngay. Không gì khóa, chặn hay tịch thu được.'])),
     sec('🔢 Bài úp đánh số (tùy chọn)', ul(['4 lá nằm úp, mang số 1–4. Tự nhớ số nào là lá gì. Đổi lá thì lá mới nằm đúng số của lá cũ.', 'Đến lượt, bấm "👁 Xem bài" để ngửa cả bộ bài của mình (hiệp 5 là 3 lá) trong 10 giây rồi úp lại. Số lần xem cho cả trận chọn lúc bắt đầu.', 'Nếu bật lúc bắt đầu: đến lượt, nhấn giữ một lá úp của mình để đọc hiệu ứng bằng chữ nhỏ (lấy tay che), thả tay là mất. Lá không lật lên.', 'Đã bấm "Kích hoạt" một lá úp thì không đổi ý được.', 'Khi bị tấn công hoặc trả lời sai, máy hỏi "chọn lá nào?" dù bạn có Lá chắn / Cơ hội thứ hai hay không. Chọn nhầm thì không có tác dụng, lá không mất lượt.'])),
     sec('📲 Chơi theo lượt (tùy chọn)', ul(['Mỗi bạn cầm máy trong lượt của mình: máy nhắc "đưa máy cho bạn kia" khi đổi người.', 'Chữ không xoay ngược. Bạn đang cầm máy thấy bài của mình, bài bạn kia úp.'])),
-    sec('⏱️ Thời gian', ul(['Số giây chọn ô hoặc lá và số giây trả lời do bạn tự nhập lúc bắt đầu (Đột kích, Phá hủy, Hoán đổi có ô nhập giây riêng).', 'Lá phản ứng của đối thủ: máy che kín và nhắc đưa máy cho bạn kia. Màn hình báo rõ đối thủ dùng lá gì và nhắm vào quân nào. Bạn kia bấm xác nhận đã cầm máy thì mới thấy bài của mình, và có đúng 10 giây để chọn lá; không bấm là không kích hoạt. Chọn xong thì trả máy.', 'Đồng hồ hiệp đứng khi đang hỏi lá phản ứng, khi xem bài, đổi bài và chuyền máy.', 'Hết giờ chọn thì mất lượt. Hết giờ trả lời thì tính là sai.', 'Số lượt còn lại và lá đã dùng của mỗi bạn chỉ hiện khi đến lượt bạn đó. Muốn biết đối thủ còn gì thì dùng Tịch thu.', 'Xong nước đi, người vừa chơi bấm "✔ Kết thúc lượt" ở khu bài của mình thì mới sang bạn kia; trong lúc chờ, đồng hồ hiệp đứng.',
+    sec('⏱️ Thời gian', ul(['Số giây chọn ô hoặc lá và số giây trả lời do bạn tự nhập lúc bắt đầu (Đột kích, Phá hủy, Hoán đổi có ô nhập giây riêng).', 'Lá phản ứng của đối thủ: máy che kín và nhắc đưa máy cho bạn kia. Màn hình báo rõ đối thủ dùng lá gì và nhắm vào quân nào. Bạn kia bấm xác nhận đã cầm máy thì mới thấy bài của mình, và có ít giây (mặc định 10) để chọn lá; không bấm là không kích hoạt. Chọn xong thì trả máy. Khi chơi chung màn hình, có thể tắt bớt các lúc nhắc quay đi ở thẻ "🙈 Quay đi" trong cài đặt.', 'Đồng hồ hiệp đứng khi đang hỏi lá phản ứng, khi xem bài, đổi bài và chuyền máy.', 'Hết giờ chọn thì mất lượt. Hết giờ trả lời thì tính là sai.', 'Số lượt còn lại và lá đã dùng của mỗi bạn chỉ hiện khi đến lượt bạn đó. Muốn biết đối thủ còn gì thì dùng Tịch thu.', 'Xong nước đi, người vừa chơi bấm "✔ Kết thúc lượt" ở khu bài của mình thì mới sang bạn kia; trong lúc chờ, đồng hồ hiệp đứng.',
  'Nút ⛶ cạnh nút tạm dừng: bật hoặc tắt toàn màn hình.'])));
 };
+
+/* những lúc bạn kia phải quay đi khi chơi chung màn hình: [khóa, tên, mặc định theo cách giữ bài, khi nào mới có] */
+const numberedDeck = o => o.deck === 'numbered';
+const AWAY = [
+  ['hideReact', 'Bị tấn công, chọn lá phản ứng', numberedDeck],
+  ['hideDraft', 'Chọn 4 lá đầu trận', () => true],
+  ['hideChange', 'Đổi hoặc hồi lá giữa các hiệp', numberedDeck],
+  ['hideAce', 'Chọn kín lá "át" (hiệp 5)', () => true, o => +o.rounds === 5 && o.banPick !== false],
+  ['hideTrap', 'Đặt bẫy (tắt thì bạn kia thấy chỗ đặt bẫy)', () => true],
+  ['hideSeize', 'Bị Tịch thu, đưa ra 2 lá', numberedDeck, numberedDeck],
+  ['hidePeek', 'Xem lại bộ bài úp', () => true, numberedDeck]
+];
+const isAway = (o, key) => { if (o[key] !== undefined) return !!o[key]; return AWAY.find(a => a[0] === key)[2](o); };
+/* ba kiểu chơi chọn nhanh; không đụng tới cách ngồi và nguồn câu hỏi */
+const EASY_OFF = ['seize', 'swap', 'move', 'counter'];
+const PRESETS = [
+  { name: '🌱 Làm quen', text: '3 hiệp, nhiều thời gian, ít lá khó', set: { deck: 'open', rounds: 3, places: 10, roundMin: 6, normal: 25, hard: 35, choose: 20, react: 15, cards: T.IDS.filter(id => !EASY_OFF.includes(id)), boxes: true, banPick: true } },
+  { name: '⚔️ Chuẩn', text: '3 hiệp, đủ 14 lá', set: { deck: 'open', rounds: 3, places: 10, roundMin: 4, normal: 15, hard: 20, choose: 15, react: 10, cards: T.IDS.slice(), boxes: true, banPick: true } },
+  { name: '👑 Cao thủ', text: '5 hiệp, bài úp, giờ gấp', set: { deck: 'numbered', peek: 1, rounds: 5, places: 10, roundMin: 4, normal: 10, hard: 15, choose: 10, react: 7, cards: T.IDS.slice(), boxes: true, banPick: true } }
+];
 
 NS.games.push({
   id: 'tactics', name: 'Đại Chiến Vương Quyền', icon: '👑', guideNode: () => NS.tacticsGuide(),
   vip: () => h('span', { class: 'vipart', 'aria-hidden': 'true' }, h('span', { class: 'vipfan' }, ['trap', 'strike', 'shield'].map(id => h('img', { src: A.cardURL(id), alt: '' })))),
   /* điểm trận theo thang 10 */
   desc: 'Trả lời đúng để đóng quân, nối liền 4 quân là thắng hiệp. Mang theo những lá bài bí ẩn, bày chiến thuật của riêng bạn, tiến công và giành lấy ngôi vương!',
+  theme: 'royal', presets: PRESETS,
   options: [
-    { type: 'head', label: '① Hai bạn chơi kiểu nào?' },
+    { type: 'tab', label: '👫 Người chơi' },
     { key: 'seat', type: 'cards', def: 'both', choices: [['both', '👫 Cùng nhìn màn hình', 'Ngồi đối diện hoặc cạnh nhau'], ['turn', '📲 Mỗi lượt một bạn cầm máy', 'Chuyền máy, chữ không xoay']] },
     { type: 'note', label: 'Đến lượt ai người đó cầm máy và thấy bài của mình, bài bạn kia tự úp.', show: o => o.seat === 'turn' },
     { key: 'deck', type: 'cards', label: 'Giữ bài thế nào?', def: 'open', show: o => o.seat === 'both', choices: [['open', '🎴 Bài ngửa', 'Cả hai thấy lá của nhau'], ['numbered', '🔢 Bài úp đánh số', 'Tự nhớ số nào là lá gì']] },
     { key: 'peek', type: 'cards', label: '👁 Số lần ngửa cả bộ bài để xem lại (mỗi lần 10 giây)', def: 2, show: o => o.seat === 'both' && o.deck === 'numbered', choices: [[1, '1 lần'], [2, '2 lần'], [3, '3 lần']] },
     { key: 'hold', type: 'toggle', label: '✋ Nhấn giữ lá úp của mình để đọc hiệu ứng (chữ nhỏ, thả tay là mất)', def: false, show: o => o.seat === 'both' && o.deck === 'numbered' },
-    { type: 'head', label: '② Câu hỏi' },
+    { type: 'tab', label: '❓ Câu hỏi' },
     { key: 'qset', label: 'Bộ câu hỏi', type: 'select', choices: [['mix', '🔀 Cả hai: ngữ pháp HK1 + từ vựng'], ['e5', '📘 Ngữ pháp HK1'], ['vocab', '📚 Kho từ vựng']], def: 'mix' },
     { key: 'kind', label: 'Hỏi kiểu nào khi đặt quân?', type: 'select', choices: [['listen', '🎧 Nghe, chọn nghĩa'], ['read', '👀 Đọc từ, chọn nghĩa'], ['type', '⌨️ Nhìn nghĩa, gõ từ'], ['mix', '🎲 Trộn cả ba kiểu']], def: 'listen' },
     { key: 'normal', label: 'Số giây trả lời (5–180)', type: 'number', min: 5, max: 180, def: 15 },
     { key: 'hard', label: 'Số giây cho Đột kích, Phá hủy, Hoán đổi: đọc mô tả tiếng Anh, chọn từ (5–180)', type: 'number', min: 5, max: 180, def: 20 },
-    { type: 'head', label: '③ Trận đấu' },
+    { type: 'tab', label: '🏆 Trận đấu' },
     { key: 'rounds', type: 'cards', label: 'Số hiệp', def: 3, choices: [[3, '3 hiệp', 'Nhanh gọn'], [5, '5 hiệp', 'Thêm Ô bí mật và Cấm – chọn, khoảng 30 phút']] },
+    { key: 'roundMin', label: 'Số phút mỗi hiệp (1–20)', type: 'number', min: 1, max: 20, def: 4 },
     { key: 'places', label: 'Số lượt đặt quân mỗi bạn trong một hiệp (3–30, dùng lá không tính)', type: 'number', min: 3, max: 30, def: 10 },
     { key: 'choose', label: 'Số giây chọn ô hoặc lá (5–120)', type: 'number', min: 5, max: 120, def: 15 },
+    { key: 'react', label: 'Số giây quyết định lá phản ứng (3–60)', type: 'number', min: 3, max: 60, def: 10 },
+    { key: 'raceN', label: 'Hòa chung cuộc thì đấu nhanh mấy câu (3–30)', type: 'number', min: 3, max: 30, def: 10 },
+    { key: 'coin', label: 'Tung xu xem ai đi trước (tắt thì máy tự bốc)', type: 'toggle', def: true },
+    { key: 'autoEnd', label: 'Tự chuyển lượt, không cần bấm "Kết thúc lượt"', type: 'toggle', def: false },
+    { key: 'boxes', label: 'Trận 5 hiệp: có Ô bí mật', type: 'toggle', def: true, show: o => +o.rounds === 5 },
+    { key: 'banPick', label: 'Trận 5 hiệp: hiệp cuối Cấm – chọn (cần bật ít nhất 11 lá)', type: 'toggle', def: true, show: o => +o.rounds === 5 },
     { key: 'confirm', label: 'Chạm 2 lần mới chốt ô (đỡ bấm nhầm)', type: 'toggle', def: true },
-    { key: 'fx', label: 'Hiệu ứng động (tắt nếu tablet chạy chậm)', type: 'toggle', def: true }
+    { key: 'fx', label: 'Hiệu ứng động (tắt nếu tablet chạy chậm)', type: 'toggle', def: true },
+    { type: 'tab', label: '🙈 Quay đi', show: o => o.seat === 'both' },
+    { type: 'note', label: 'Tick vào lúc nào thì máy nhắc bạn kia quay đi. Bỏ tick thì chơi luôn, đỡ mất thời gian.', show: o => o.seat === 'both' },
+    ...AWAY.map(([key, label, auto, when]) => ({ key, label, type: 'toggle', auto, show: o => o.seat === 'both' && (!when || when(o)) })),
+    { type: 'tab', label: '🃏 Lá bài' },
+    { key: 'cards', type: 'multi', label: 'Chạm để bật hoặc tắt lá được dùng trong trận (ít nhất 6 lá)', min: RULE.minPool, def: T.IDS.slice(), choices: T.IDS.map(id => [id, CARD[id].name, () => A.cardURL(id)]) }
   ],
   start(ctx) {
     const o = ctx.opt;
@@ -58,6 +91,10 @@ NS.games.push({
     const chooseMs = (+o.choose || RULE.chooseMs / 1000) * 1000, confirmTap = o.confirm !== false;
     const normalMs = (+o.normal || RULE.normalMs / 1000) * 1000, hardMs = (+o.hard || RULE.hardMs / 1000) * 1000;
     const peeks = [+o.peek || 2, +o.peek || 2], PEEK_MS = 10000;
+    const roundMs = (+o.roundMin || RULE.roundMs / 60000) * 60000, reactMs = (+o.react || RULE.reactMs / 1000) * 1000, raceN = +o.raceN || RULE.raceN;
+    const pool = Array.isArray(o.cards) && o.cards.filter(id => T.IDS.includes(id)).length >= RULE.minPool ? T.IDS.filter(id => o.cards.includes(id)) : T.IDS;
+    const boxesOn = o.boxes !== false;
+    const away = key => isAway(o, key);
     let holder = -1; /* chơi theo lượt: ai đang cầm máy */
     let boxBlast = false; /* đòn đang tới là từ ô "?" */
     /* lá úp: hình mặt sau kèm số */
@@ -267,7 +304,7 @@ NS.games.push({
       const end = v => { if (done || sh.paused) return; done = true; clock.hold--; tm.stop(); clearLayer(); res(v); };
       clock.hold++; /* đồng hồ hiệp đứng trong lúc bạn kia suy nghĩ */
       layer.append(h('div', { class: 'tqbox t' + t + (split && t === 1 ? ' flip' : '') }, h('div', { class: 'tyn' }, img(id), h('div', {}, h('div', { class: 'tqh t' + t }, title), h('p', {}, sub), b.el, h('div', { class: 'tynb' }, NS.tap(h('button', { type: 'button', class: 'green' }, yes), () => end(true)), NS.tap(h('button', { type: 'button' }, no), () => end(false)))))));
-      const tm = NS.timer(RULE.reactMs, l => b.set(l, RULE.reactMs), () => end(false)); b.set(RULE.reactMs, RULE.reactMs);
+      const tm = NS.timer(reactMs, l => b.set(l, reactMs), () => end(false)); b.set(reactMs, reactMs);
     });
 
     /* bài úp: "chọn lá nào?" — trả về lá được chọn hoặc null. Chỉ hiện số của các lá chưa dùng */
@@ -277,7 +314,7 @@ NS.games.push({
       clock.hold++; /* đồng hồ hiệp đứng trong lúc bạn kia suy nghĩ */
       const btns = T.faceDown(ST, t).map(id => { const n = ST.decks[t].indexOf(id) + 1; return NS.tap(h('button', { type: 'button', class: 'tnum', 'aria-label': 'Chọn lá số ' + n }, backNum(n)), () => end(id)); });
       layer.append(h('div', { class: 'tqbox t' + t + (split && t === 1 ? ' flip' : '') }, h('div', { class: 'tyn' }, h('div', {}, h('div', { class: 'tqh t' + t }, title), h('p', {}, sub), b.el, h('div', { class: 'tnums' }, btns), h('div', { class: 'tynb' }, NS.tap(h('button', { type: 'button' }, 'Không dùng'), () => end(null)))))));
-      const tm = NS.timer(RULE.reactMs, l => b.set(l, RULE.reactMs), () => end(null)); b.set(RULE.reactMs, RULE.reactMs);
+      const tm = NS.timer(reactMs, l => b.set(l, reactMs), () => end(null)); b.set(reactMs, reactMs);
     });
 
     /* ---------- lá phản ứng của đối thủ: đưa máy, che hết bài và nước đi, quyết trong đúng 10 giây ---------- */
@@ -297,7 +334,7 @@ NS.games.push({
       const foe = 1 - t, deed = { strike: 'CHIẾM một quân của bạn', swap: 'ĐỔI CHỦ một quân của bạn', destroy: 'PHÁ HỦY một quân của bạn' }[attack];
       const why = h('div', { class: 'twhy' }, h('strong', {}, boxBlast ? '⚠️ ' + names[foe] + ' mở ô "?" được 💥 Phá' : '⚠️ ' + names[foe] + ' trả lời đúng lá ' + CARD[attack].icon + ' ' + CARD[attack].name), h('span', {}, 'và sắp ' + deed + ' (quân viền đỏ trên bàn cờ).'));
       const mini = h('div', { class: 'tmini' }, ST.board.map((v, i) => h('i', { class: (v === T.HOLE ? 'hole' : v >= 0 ? 'p' + v : '') + (i === cell ? ' hit' : '') }, v === 0 || v === 1 ? h('img', { src: A.pieceURL(V.skin[v], v), alt: '' }) : null)));
-      const b = bar(), all = RULE.reactMs; let done = false;
+      const b = bar(), all = reactMs; let done = false;
       const end = v => { if (done || sh.paused) return; done = true; tm.stop(); clock.hold--; setFull(null); res(v); };
       clock.hold++;
       const cards = ST.decks[t].map((id, i) => {
@@ -399,9 +436,9 @@ NS.games.push({
     const draftOne = t => new Promise(res => {
       const sel = [], els = {}, info = h('div', { class: 'tdinfo tdmore' }), slots = h('div', { class: 'tdslots' }), okb = h('button', { type: 'button', class: 'green' });
       const show = id => detail(info, id, numbered ? 'Thứ tự bạn chọn là **số 1 đến 4**. Nhớ kỹ số nào là lá gì, vào trận bài sẽ úp!' : 'Bấm vào lá để xem và chọn. Mỗi hiệp **mỗi lá chỉ dùng 1 lần**; ' + (ROUNDS === 5 ? '3 hiệp đầu' : 'cả trận') + ' được 2 lần (Tịch thu 3 lần).');
-      const paint = () => { T.IDS.forEach(id => { const k = sel.indexOf(id); els[id].classList.toggle('sel', k >= 0); els[id].querySelector('i').textContent = k >= 0 ? String(k + 1) : ''; }); okb.textContent = sel.length === RULE.deck ? '✔ Chốt bộ bài' : 'Đã chọn ' + sel.length + '/4'; okb.disabled = sel.length !== RULE.deck; slots.innerHTML = ''; for (let i = 0; i < RULE.deck; i++) { const e = sel[i] ? img(sel[i]) : h('span', {}, String(i + 1)); slots.append(numbered ? h('div', { class: 'tnslot' }, e, h('b', {}, String(i + 1))) : e); } };
-      const cards = grouped(T.IDS, id => (els[id] = NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; const k = sel.indexOf(id); show(id); if (k >= 0) sel.splice(k, 1); else if (sel.length < RULE.deck) sel.push(id); else { detail(info, null, '**Đã đủ 4 lá.** Bỏ một lá trước nhé.'); NS.sfx('nope'); return; } NS.sfx('flip'); paint(); })));
-      const pre = h('div', { class: 'tdpre' }, h('span', {}, 'Bộ gợi ý:'), T.PRESET.map(p => NS.tap(h('button', { type: 'button', class: 'small' }, p.name), () => { if (sh.paused) return; sel.length = 0; sel.push(...p.cards); NS.sfx('flip'); show(null); paint(); })));
+      const paint = () => { pool.forEach(id => { const k = sel.indexOf(id); els[id].classList.toggle('sel', k >= 0); els[id].querySelector('i').textContent = k >= 0 ? String(k + 1) : ''; }); okb.textContent = sel.length === RULE.deck ? '✔ Chốt bộ bài' : 'Đã chọn ' + sel.length + '/4'; okb.disabled = sel.length !== RULE.deck; slots.innerHTML = ''; for (let i = 0; i < RULE.deck; i++) { const e = sel[i] ? img(sel[i]) : h('span', {}, String(i + 1)); slots.append(numbered ? h('div', { class: 'tnslot' }, e, h('b', {}, String(i + 1))) : e); } };
+      const cards = grouped(pool, id => (els[id] = NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; const k = sel.indexOf(id); show(id); if (k >= 0) sel.splice(k, 1); else if (sel.length < RULE.deck) sel.push(id); else { detail(info, null, '**Đã đủ 4 lá.** Bỏ một lá trước nhé.'); NS.sfx('nope'); return; } NS.sfx('flip'); paint(); })));
+      const pre = h('div', { class: 'tdpre' }, h('span', {}, 'Bộ gợi ý:'), T.PRESET.filter(p => p.cards.every(c => pool.includes(c))).map(p => NS.tap(h('button', { type: 'button', class: 'small' }, p.name), () => { if (sh.paused) return; sel.length = 0; sel.push(...p.cards); NS.sfx('flip'); show(null); paint(); })));
       NS.tap(okb, () => { if (sh.paused || sel.length !== RULE.deck) return; setFull(null); res(sel.slice()); });
       const host = screen(t, 'tsel'); host.append(h('h2', {}, who(t) + ' · chọn 4 lá'), cards, info, h('div', { class: 'tdbot' }, slots, pre, okb));
       setFull(host, 'draft'); show(null); paint();
@@ -416,11 +453,11 @@ NS.games.push({
       let sel = null; const els = {}, info = h('div', { class: 'tdinfo tdmore' });
       const okb = h('button', { type: 'button', class: ban ? 'tban-ok' : 'green' }, ban ? '✖ CẤM lá này' : '✔ Chọn lá này'); okb.disabled = true;
       const hand = p => h('div', { class: 'thnd t' + p + (p === t ? ' on' : '') }, h('b', {}, who(p)), h('div', {}, [0, 1, 2].map(i => (d.hands[p][i] ? img(d.hands[p][i]) : h('span', {}, String(i + 1))))));
-      const cards = grouped(T.IDS, id => {
+      const cards = grouped(pool, id => {
         const can = d.list.includes(id), out = d.banned.includes(id), own = [0, 1].filter(p => d.hands[p].includes(id));
         const x = h('button', { type: 'button', class: 'tdcard' + (out ? ' out' : can ? '' : ' off'), 'aria-label': CARD[id].name }, img(id), h('i', {}), out ? h('em', { class: 'ttag bad' }, 'ĐÃ CẤM') : null, own.length ? h('span', { class: 'towner' }, own.map(ic).join('')) : null, h('small', {}, CARD[id].short));
         els[id] = x;
-        return NS.tap(x, () => { if (sh.paused) return; detail(info, id); NS.sfx('flip'); sel = can ? id : null; T.IDS.forEach(k => els[k] && els[k].classList.toggle('sel', k === sel)); okb.disabled = !sel; });
+        return NS.tap(x, () => { if (sh.paused) return; detail(info, id); NS.sfx('flip'); sel = can ? id : null; pool.forEach(k => els[k] && els[k].classList.toggle('sel', k === sel)); okb.disabled = !sel; });
       });
       NS.tap(okb, () => { if (sh.paused || !sel) return; setFull(null); res(sel); });
       const step = d.kind === 'first' ? 0 : ban || d.kind === 'replace' ? (d.banned.length > 2 ? 3 : 1) : d.banned.length > 2 ? 4 : 2;
@@ -434,7 +471,7 @@ NS.games.push({
       let sel = null; const info = h('div', { class: 'tdinfo tdmore' }), okb = h('button', { type: 'button', class: 'green' }, '✔ Chốt lá át'); okb.disabled = true;
       const els = hand.map(id => NS.tap(h('button', { type: 'button', class: 'tdcard', 'aria-label': CARD[id].name }, img(id), h('i', {}), h('small', {}, CARD[id].short)), () => { if (sh.paused) return; sel = id; NS.sfx('flip'); detail(info, id); els.forEach((x, i) => { x.classList.toggle('sel', hand[i] === id); x.querySelector('i').textContent = hand[i] === id ? '★' : ''; }); okb.disabled = false; }));
       NS.tap(okb, () => { if (sh.paused || !sel) return; setFull(null); res(sel); });
-      detail(info, null, 'Lá át được **dùng 2 lần**, các lá còn lại **1 lần**. Bạn còn được tặng thêm lá **🎲 Ô bí mật**.');
+      detail(info, null, 'Lá át được **dùng 2 lần**, các lá còn lại **1 lần**. ' + (boxesOn ? 'Bạn còn được tặng thêm lá **🎲 Ô bí mật**.' : ''));
       const host = screen(t, 'tsel tace'); host.append(h('h2', {}, who(t) + ' · chọn lá "át"'), h('div', { class: 'tchand' }, els), info, h('div', { class: 'tdbot' }, okb));
       setFull(host, 'draft');
     });
@@ -501,7 +538,7 @@ NS.games.push({
     });
     /* đối thủ (t) tự đưa ra 2 lá. Bài úp hoặc chuyền máy thì che kín trước khi hiện mặt bài */
     const offerCards = async (t, S, list) => {
-      const from = 1 - t, secret = numbered || turnMode; ST = S; clearLayer(); V.picked = []; [0, 1].forEach(i => say(i));
+      const from = 1 - t, secret = turnMode || (numbered && away('hideSeize')); ST = S; clearLayer(); V.picked = []; [0, 1].forEach(i => say(i));
       if (secret) await passTo(t, '🕵️ ' + names[from] + ' dùng Tịch thu. Bạn sắp chọn 2 lá để đưa ra, đừng để bạn kia thấy bài.');
       else await announce(2200, 'seize t' + from, () => [h('b', {}, '🕵️ ' + who(from) + ' dùng Tịch thu'), h('strong', {}, who(t) + ' chọn 2 lá để đưa ra')]);
       if (sh.dead) return null;
@@ -537,7 +574,7 @@ NS.games.push({
               !canSwap ? null : act(pair ? 'pickbad' : '', pair ? 'Thôi đổi' : '🔄 Đổi', !pair && !on && !free, () => { seen = id; if (pair) unswap(); else { if (on) unrestore(); pairs.push({ out: id, inn: null }); } }),
               canRestore ? act(on ? 'green' : '', on ? 'Thôi hồi' : '♻️ Hồi', !on && (left(id) > 0 || (!pair && !free)), () => { seen = id; if (on) unrestore(); else { if (pair) unswap(); back.push(id); } }) : null));
         });
-        const pool = !canSwap ? null : grouped(T.IDS.filter(id => !deck.includes(id)), id => {
+        const pool = !canSwap ? null : grouped(pool.filter(id => !deck.includes(id)), id => {
           const pair = pairs.find(p => p.inn === id), k = pairs.indexOf(pair);
           return card(id, pair ? 'sel' : pairs.length ? '' : 'wait', '', CARD[id].short, pair ? ['good', '✔ LẤY' + (limit > 1 ? ' ' + (k + 1) : '')] : null, () => {
             if (pair) pair.inn = null; else if (pairs.length) (pairs.find(p => !p.inn) || pairs[pairs.length - 1]).inn = id; });
@@ -562,7 +599,7 @@ NS.games.push({
     const clock = { hold: 0, up: false, tm: null };
     const mmss = l => Math.floor(Math.max(0, l) / 60000) + ':' + String(Math.ceil(Math.max(0, l) / 1000) % 60).padStart(2, '0');
     const label = l => sh.setInfo('Hiệp ' + clock.round + '/' + ROUNDS + ' · ⏱ ' + mmss(Math.ceil(l / 1000) * 1000));
-    const startClock = r => { if (clock.tm) clock.tm.stop(); clock.hold = 0; clock.up = false; clock.round = r; const tm = clock.tm = NS.timer(RULE.roundMs, l => { if (clock.hold) { tm.add(100); return; } label(l); if (l === 30000) NS.sfx('warn'), sh.toast('⏱ Còn 30 giây!', 1600); }, () => { clock.up = true; label(0); NS.sfx('whistle'); sh.toast('⏰ Hết giờ! Làm xong nước này rồi tính điểm.', 2200); }); label(RULE.roundMs); };
+    const startClock = r => { if (clock.tm) clock.tm.stop(); clock.hold = 0; clock.up = false; clock.round = r; const tm = clock.tm = NS.timer(roundMs, l => { if (clock.hold) { tm.add(100); return; } label(l); if (l === 30000) NS.sfx('warn'), sh.toast('⏱ Còn 30 giây!', 1600); }, () => { clock.up = true; label(0); NS.sfx('whistle'); sh.toast('⏰ Hết giờ! Làm xong nước này rồi tính điểm.', 2200); }); label(roundMs); };
 
     /* ---------- nối luật với màn hình ---------- */
     const centre = i => { const [x, y] = pos(i); return [x + 24, y + 24]; };
@@ -689,31 +726,31 @@ NS.games.push({
       draft: async () => {
         const d = [];
         for (const t of [0, 1]) {
-          if (turnMode) await handover(t, 'Chọn 4 lá cho cả trận.'); else await cover(t, false, 'Chọn 4 lá cho cả trận. Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶'); if (sh.dead) return d;
+          if (turnMode) await handover(t, 'Chọn 4 lá cho cả trận.'); else if (away('hideDraft')) await cover(t, false, 'Chọn 4 lá cho cả trận. Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶'); else await wait(400); if (sh.dead) return d;
           d[t] = await draftOne(t); if (sh.dead) return d;
         }
         if (turnMode) return d; /* theo lượt: bài của ai người nấy xem, không lật chung */
-        await cover(1, true, 'Hai bộ bài đã chốt!', '🎴 Lật bài'); if (sh.dead) return d;
+        if (away('hideDraft')) await cover(1, true, 'Hai bộ bài đã chốt!', '🎴 Lật bài'); else await wait(400); if (sh.dead) return d;
         await reveal(d); return d;
       },
       changeCards: async (t, r, S) => {
         V.pick = null; V.dim = false; ST = S; clearLayer(); sh.setInfo('Trước hiệp ' + r + '/' + ROUNDS);
         const what = r >= 4 ? 'Hồi lá' : 'Đổi bài';
         if (r >= 4 && S.decks[t].every(id => T.leftOf(S, t, id))) { await banner(1800, who(t), 'turn t' + t, 'Chưa có lá nào hết lượt, không cần hồi'); return null; }
-        if (turnMode) await handover(t, what + ' trước hiệp ' + r + '.'); else await cover(t, false, what + ' trước hiệp ' + r + '. Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶');
+        if (turnMode) await handover(t, what + ' trước hiệp ' + r + '.'); else if (!away('hideChange')) await wait(400); else await cover(t, false, what + ' trước hiệp ' + r + '. Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶');
         if (sh.dead) return null;
         const change = await changeOne(t, r, S); if (sh.dead) return null;
-        if (t === 1 && !turnMode) await cover(1, true, 'Hai bạn đã chọn xong!', 'Vào hiệp ' + r + ' ▶');
+        if (t === 1 && !turnMode && away('hideChange')) await cover(1, true, 'Hai bạn đã chọn xong!', 'Vào hiệp ' + r + ' ▶');
         return change;
       },
       roundStart: async (r, first, S) => {
-        V.scene = r - 1; V.skin = [SKINS[r - 1], SKINS[r - 1]]; V.newScene = true; if (NS.synth) NS.synth.select(r - 1); V.win = null; V.board = T.newBoard(); V.locks = []; V.forts = []; V.boxes = []; boxBlast = false; turnOf = -1; ST = S; upd(S); sh.setActive(-1); [0, 1].forEach(t => say(t)); clock.round = r; label(RULE.roundMs);
-        await banner(r >= 4 ? 2300 : 1500, 'HIỆP ' + r, 'round', A.THEME[V.scene].name + (r === 4 ? ' · ô bí mật' : r === 5 ? ' · chung kết' : '')); if (sh.dead) return;
+        V.scene = r - 1; V.skin = [SKINS[r - 1], SKINS[r - 1]]; V.newScene = true; if (NS.synth) NS.synth.select(r - 1); V.win = null; V.board = T.newBoard(); V.locks = []; V.forts = []; V.boxes = []; boxBlast = false; turnOf = -1; ST = S; upd(S); sh.setActive(-1); [0, 1].forEach(t => say(t)); clock.round = r; label(roundMs);
+        await banner(r >= 4 ? 2300 : 1500, 'HIỆP ' + r, 'round', A.THEME[V.scene].name + (r === 4 && boxesOn ? ' · ô bí mật' : r === 5 ? ' · chung kết' : '')); if (sh.dead) return;
         await banner(900, who(first) + ' đi trước!', 'turn t' + first); startClock(r);
       },
       turnStart: async t => { turnOf = t; sh.setActive(t); [0, 1].forEach(i => panel[i].el.classList.toggle('on', i === t)); idle(1 - t); redraw(); await handover(t, 'Đến lượt của bạn.'); NS.sfx('turn' + t); },
       /* xong nước đi thì dừng lại: người đang chơi tự bấm mới chuyển lượt. Đồng hồ hiệp đứng trong lúc này */
-      endTurn: t => new Promise(res => {
+      endTurn: t => o.autoEnd ? wait(1200) : new Promise(res => {
         sh.setActive(t); [0, 1].forEach(i => panel[i].el.classList.toggle('on', i === t)); clock.hold++; V.picked = [];
         /* dùng click: bấm kiểu pointerdown thì cú chạm có thể lọt xuống nút của màn chuyền máy kế tiếp */
         say(t, h('div', { class: 'tph t' + t }, 'Xong lượt!'), h('p', {}, 'Xem lại bàn cờ rồi bấm nút.'),
@@ -754,7 +791,7 @@ NS.games.push({
         };
         const activate = async id => {
           ask = null; pend = null; const c = CARD[id];
-          if (c.secret && !turnMode) {
+          if (c.secret && !turnMode && away('hideTrap')) {
             tm.stop(); const left = tm.left; tapCell = null; done = true;
             const go = await cover(t, false, '🪤 Bảo ' + names[1 - t] + ' quay ra chỗ khác để bạn đặt bẫy, rồi hãy bấm.', names[1 - t] + ' quay đi rồi ▶', numbered ? null : '◀ Đổi ý', '🪤 ' + names[t] + ' đang đặt bẫy. Đừng nhìn cho đến khi được gọi.'); if (sh.dead) return; done = false; tapCell = onTap;
             if (!go) { sel = null; got = []; paint(); run(left); return; }
@@ -766,8 +803,8 @@ NS.games.push({
         const peek = async () => {
           if (done || sh.paused || peeks[t] <= 0) return;
           tm.stop(); const left = tm.left; tapCell = null; done = true;
-          const go = await cover(t, false, 'Bạn sắp xem lại ' + S.decks[t].length + ' lá của mình trong 10 giây.', 'Bạn ấy quay đi rồi ▶', '◀ Thôi'); if (sh.dead) return;
-          if (go) { peeks[t]--; await showHand(t); if (sh.dead) return; await cover(t, true, 'Bài đã úp lại.', 'Chơi tiếp ▶'); if (sh.dead) return; }
+          const hide = away('hidePeek'), go = hide ? await cover(t, false, 'Bạn sắp xem lại ' + S.decks[t].length + ' lá của mình trong 10 giây.', 'Bạn ấy quay đi rồi ▶', '◀ Thôi') : true; if (sh.dead) return;
+          if (go) { peeks[t]--; await showHand(t); if (sh.dead) return; if (hide) await cover(t, true, 'Bài đã úp lại.', 'Chơi tiếp ▶'); if (sh.dead) return; }
           done = false; tapCell = onTap; paint(); run(left);
         };
         const onTap = async i => {
@@ -815,9 +852,9 @@ NS.games.push({
       /* cấm – chọn là màn chung, máy chuyền qua lại mà không ghi nhận: quên người đang cầm để lá "át" luôn nhắc đưa máy */
       draftMove: (t, d) => { if (turnMode) holder = -1; sh.setInfo('Hiệp ' + ROUNDS + '/' + ROUNDS + ' · cấm – chọn'); return draftStep(t, d); },
       pickAce: async (t, hand) => {
-        if (turnMode) await handover(t, 'Chọn kín lá "át" của bạn.'); else await cover(t, false, 'Chọn kín lá "át". Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶'); if (sh.dead) return hand[0];
+        if (turnMode) await handover(t, 'Chọn kín lá "át" của bạn.'); else if (!away('hideAce')) await wait(400); else await cover(t, false, 'Chọn kín lá "át". Chỉ mình bạn xem.', 'Bạn ấy quay đi rồi ▶'); if (sh.dead) return hand[0];
         const x = await acePick(t, hand); if (sh.dead) return x;
-        if (!turnMode) await cover(t, true, 'Đã chọn xong lá "át".', 'Tiếp tục ▶');
+        if (!turnMode && away('hideAce')) await cover(t, true, 'Đã chọn xong lá "át".', 'Tiếp tục ▶');
         return x;
       },
       ask: async (t, q) => {
@@ -831,22 +868,23 @@ NS.games.push({
       askSecond: t => numbered ? pickNum(t, '🔁 Sai rồi! Chọn lá nào để thử lại?', 'Nhớ số của Cơ hội thứ hai thì bấm, không có thì chọn "Không dùng".') : yesNo(t, 'second', '🔁 Dùng Cơ hội thứ hai?', 'Bạn vừa trả lời sai. Dùng lá này để nhận một câu khác?', '🔁 Dùng lá', 'Không dùng'),
       askShield: async (t, card, cell) => {
         const from = 1 - t; V.picked = []; [0, 1].forEach(i => say(i));
-        await passTo(t, '⚠️ Quân của bạn đang bị tấn công! Bạn có ' + RULE.reactMs / 1000 + ' giây sau khi bấm.', 'attacked'); if (sh.dead) return false;
+        const hide = turnMode || away('hideReact');
+        if (hide) await passTo(t, '⚠️ Quân của bạn đang bị tấn công! Bạn có ' + reactMs / 1000 + ' giây sau khi bấm.', 'attacked'); else { NS.sfx('attacked'); await wait(400); } if (sh.dead) return false;
         const pick = await reactPick(t, card === 'swap' ? ['shield'] : ['shield', 'counter'], card, cell); if (sh.dead) return false;
-        await passTo(from, 'Đã quyết định xong. Trả máy để chơi tiếp.'); if (sh.dead) return false;
+        if (hide) await passTo(from, 'Đã quyết định xong. Trả máy để chơi tiếp.'); if (sh.dead) return false;
         sh.setActive(from); return pick;
       },
       /* ---------- đấu nhanh khi bằng điểm: hai bạn cùng một câu, ai đúng trước được điểm ---------- */
       race: async (k, S, score) => {
         if (k === 1) {
           if (clock.tm) clock.tm.stop(); sh.setActive(-1); clearLayer(); NS.sfx('race');
-          await new Promise(ok => setFull(h('div', { class: 'tcov' }, h('b', {}, '🤝 BẰNG ĐIỂM!'), h('p', { class: 'big' }, '⚡ Đấu nhanh ' + RULE.raceN + ' câu'), h('p', {}, 'Hai bạn cùng một câu. Ai bấm đúng trước được 1 điểm.'), h('p', {}, 'Bấm sai thì mất quyền trả lời câu đó.'), h('p', {}, 'Ai nhiều điểm hơn thắng chung cuộc.'), h('div', { class: 'tynb' }, h('button', { type: 'button', class: 'green', onclick: () => { if (!sh.paused) ok(); } }, 'Cả hai sẵn sàng ▶'))), 'gate')); if (sh.dead) return -1;
+          await new Promise(ok => setFull(h('div', { class: 'tcov' }, h('b', {}, '🤝 BẰNG ĐIỂM!'), h('p', { class: 'big' }, '⚡ Đấu nhanh ' + raceN + ' câu'), h('p', {}, 'Hai bạn cùng một câu. Ai bấm đúng trước được 1 điểm.'), h('p', {}, 'Bấm sai thì mất quyền trả lời câu đó.'), h('p', {}, 'Ai nhiều điểm hơn thắng chung cuộc.'), h('div', { class: 'tynb' }, h('button', { type: 'button', class: 'green', onclick: () => { if (!sh.paused) ok(); } }, 'Cả hai sẵn sàng ▶'))), 'gate')); if (sh.dead) return -1;
           for (const n of [3, 2, 1]) { NS.sfx('tick'); await announce(900, 'count', () => [h('b', {}, 'Chuẩn bị...'), h('strong', { class: 'tnum3' }, String(n))]); if (sh.dead) return -1; }
         }
         let x = null; for (let i = 0; i < 12 && !(x && x.kind === 'mc'); i++) x = toRead(fromSet(1, 1));
         if (!x || x.kind !== 'mc') { sh.toast('Không tạo được câu hỏi: hãy kiểm tra kho từ vựng.'); return k % 2; }
         return new Promise(res => {
-          const locked = [false, false], head = (k <= RULE.raceN ? 'Câu ' + k + '/' + RULE.raceN : 'Câu quyết định') + ' · tỉ số ' + score[0] + ' – ' + score[1]; let done = false, tm = null;
+          const locked = [false, false], head = (k <= raceN ? 'Câu ' + k + '/' + raceN : 'Câu quyết định') + ' · tỉ số ' + score[0] + ' – ' + score[1]; let done = false, tm = null;
           const side = [0, 1].map(t => {
             const b = bar(), note = h('div', { class: 'trnote' });
             const bs = x.options.map((tx, i) => NS.tap(h('button', { type: 'button', class: 'lopt' }, tx), () => pick(t, i)));
@@ -881,7 +919,7 @@ NS.games.push({
         clearLayer(); V.win = null;
       }
     };
-    NS.tacticsRun(ui, { numbered, places: +o.places || RULE.places, rounds: ROUNDS }).then(r => {
+    NS.tacticsRun(ui, { numbered, places: +o.places || RULE.places, rounds: ROUNDS, cards: pool, boxes: boxesOn, banPick: o.banPick !== false, coin: o.coin !== false, raceN }).then(r => {
       if (sh.dead || !r) return;
       sh.result({ sfx: 'matchwin', scores: r.points, tie: r.winner === 0 ? [1, 0] : [0, 1], detail: [0, 1].map(t => 'Thang 10 · thắng hiệp: ' + r.roundPts[t] + ' · đúng ' + r.right[t] + '/' + r.asked[t] + ' (' + Math.round(r.asked[t] ? r.right[t] * 100 / r.asked[t] : 0) + '%): ' + r.grades[t] + (r.race ? ' · đấu nhanh: ' + r.race[t] : '')), stats, wrong: [...wrongWords.values()] });
 

@@ -13,6 +13,7 @@ const RULE = {
   places: 10,               /* số lượt đặt thường mỗi bạn trong một hiệp; dùng lá không tính */
   boxBad: 1 / 3,            /* xác suất một ô "?" ra hiệu ứng xấu (mỗi bạn nhiều nhất 1 ô xấu trong 2 ô mình đặt) */
   doubleStopOnFirstWrong: true, /* Nước đôi: sai câu đầu thì dừng luôn */
+  minPool: 6, banPool: 11,  /* ít nhất bao nhiêu lá được bật; bao nhiêu thì mới cấm – chọn được */
   raceN: 10                 /* hết trận mà bằng điểm: số câu đấu nhanh */
 };
 /* kind: act = lá chủ động · react = lá phản ứng · hard = dùng câu khó · secret = chọn ô kín
@@ -29,7 +30,7 @@ const CARD = {
   move: { icon: '🔄', name: 'Di chuyển', kind: 'act', pick: ['foemove', 'push', 'mymove', 'step'], short: 'Đẩy 1 quân địch, rồi nhích 1 quân mình.', desc: 'Đẩy 1 quân đối thủ sang một ô trống sát bên, rồi chuyển 1 quân của mình sang một ô trống sát bên. Làm xong cả hai mới xét thắng.', ask: ['Chọn quân đối thủ muốn đẩy', 'Đẩy sang ô trống sát bên', 'Chọn quân của bạn muốn chuyển', 'Chuyển sang ô trống sát bên'] },
   trap: { icon: '🪤', name: 'Bẫy', kind: 'act', secret: true, pick: ['free', 'apart'], short: 'Úp 2 bẫy kín, địch chọn trúng mất lượt.', desc: 'Úp 2 bẫy kín vào hai ô trống không sát nhau. Đối thủ chọn trúng thì mất nước đi; mỗi bẫy nổ một lần, còn đến hết hiệp.', ask: ['Chọn ô úp bẫy thứ nhất', 'Chọn ô úp bẫy thứ hai, không sát ô đầu'] },
   seize: { icon: '🕵️', name: 'Tịch thu', kind: 'act', pick: [], after: 'foecard', short: 'Đối thủ đưa 2 lá, bạn lấy 1 lượt. 3 lần (hiệp 5: 1).', desc: 'Không đặt quân. Trả lời đúng thì đối thủ đưa ra 2 lá, bạn chọn 1 lá trong đó để lấy 1 lượt dùng.', ask: [], then: 'Chọn một lá của đối thủ để tịch thu' },
-  shield: { icon: '🛡️', name: 'Lá chắn', kind: 'react', short: 'Đỡ Đột kích, Hoán đổi, Phá hủy. Không tốn lượt.', desc: 'Khi đối thủ dùng Đột kích, Hoán đổi hoặc Phá hủy vào quân bạn, bạn được đưa máy và có 10 giây để quyết định dùng Lá chắn. Không mất lượt.', ask: [] },
+  shield: { icon: '🛡️', name: 'Lá chắn', kind: 'react', short: 'Đỡ Đột kích, Hoán đổi, Phá hủy. Không tốn lượt.', desc: 'Khi đối thủ dùng Đột kích, Hoán đổi hoặc Phá hủy vào quân bạn, bạn được hỏi và có vài giây để quyết định dùng Lá chắn. Không mất lượt.', ask: [] },
   second: { icon: '🔁', name: 'Cơ hội thứ hai', kind: 'react', short: 'Trả lời sai được làm câu khác. Không tốn lượt.', desc: 'Sau khi trả lời sai, máy hỏi bạn có dùng lá này để nhận câu khác không. Không mất lượt.', ask: [] },
   counter: { icon: '🪞', name: 'Phản đòn', kind: 'react', short: 'Đỡ Đột kích, Phá hủy, địch mất 1 quân.', desc: 'Khi đối thủ dùng Đột kích hoặc Phá hủy vào quân bạn: quân bạn được giữ, đối thủ phải bỏ 1 quân do họ tự chọn. Không đỡ được Hoán đổi.', ask: [], then: 'Chọn 1 quân của BẠN phải bỏ (Phản đòn)' },
   mystery: { icon: '🎲', name: 'Ô bí mật', kind: 'act', pick: ['free'], after: 'box', short: 'Hết bài chặn? Thử vận may!', desc: 'Biến 1 ô trống thành ô "?" và đặt quân vào ngay. Trả lời đúng câu khó thì quay hiệu ứng, có thể tốt hoặc xấu.', ask: ['Chọn ô trống để thử vận may'] }
@@ -59,7 +60,7 @@ const MORE = {
   counter: 'Lá phản ứng, **không tốn lượt**. Khi đối thủ dùng **Đột kích** hoặc **Phá hủy** vào quân bạn: **quân bạn được giữ**, đối thủ phải **bỏ 1 quân do họ tự chọn**. **Không đỡ được Hoán đổi**.',
   mystery: 'Chỉ có ở **hiệp 5**, dùng **1 lần**. Biến 1 ô trống thành **ô "?"** và đặt quân vào ngay (**câu khó**, tốn 1 lượt đặt). Đúng thì quay hiệu ứng, **có thể xấu**. **Không gì khóa, chặn hay tịch thu được** lá này.',
   seize: '**Không đặt quân**. Trả lời đúng thì đối thủ **tự đưa ra 2 lá** còn lượt, bạn **chọn 1 trong 2**: lá đó **mất 1 lần dùng** và **không dùng được trong lượt tới**. Tịch thu có **3 lần dùng** (hiệp 5: chỉ **1 lần**, 2 nếu là lá "át").',
-  shield: 'Lá phản ứng, **không tốn lượt**. Khi đối thủ dùng **Đột kích, Hoán đổi** hoặc **Phá hủy** vào quân bạn, máy được **chuyển cho bạn** và bạn có **10 giây** để quyết định đỡ. Không bấm là **không đỡ**.',
+  shield: 'Lá phản ứng, **không tốn lượt**. Khi đối thủ dùng **Đột kích, Hoán đổi** hoặc **Phá hủy** vào quân bạn, máy **hỏi bạn** và bạn có **vài giây** để quyết định đỡ. Không bấm là **không đỡ**.',
   second: 'Lá phản ứng, **không tốn lượt**. **Trả lời sai** thì máy hỏi bạn có muốn **làm câu khác** không.'
 };
 Object.keys(MORE).forEach(id => { CARD[id].more = MORE[id]; });
@@ -227,6 +228,9 @@ NS.TAC = { picks, N, EMPTY, HOLE, RULE, CARD, BOXFX, IDS, GROUPS, PRESET, maxUse
    o.rounds: 3 hoặc 5 · o.places: số lượt đặt mỗi bạn mỗi hiệp. */
 NS.tacticsRun = async function (ui, o) {
   o = o || {}; const rnd = o.rnd || NS.rand, call = async (f, ...a) => (ui[f] ? ui[f](...a) : undefined), dead = () => !!(ui.dead && ui.dead());
+  /* tùy chỉnh của giáo viên: lá được dùng, ô "?", cấm – chọn, tung xu, số câu đấu nhanh */
+  const pool = Array.isArray(o.cards) && o.cards.filter(id => IDS.includes(id)).length >= RULE.minPool ? IDS.filter(id => o.cards.includes(id)) : IDS;
+  const boxes = o.boxes !== false, banPick = o.banPick !== false && pool.length >= RULE.banPool, raceN = o.raceN || RULE.raceN;
   const rounds = o.rounds === 5 ? 5 : 3, any = list => list[Math.min(list.length - 1, Math.floor(rnd() * list.length))];
   const S = { board: newBoard(), traps: [], locks: [], forts: [], bans: [], boxes: [], boxBad: [false, false], turns: [0, 0], extra: [[], []], ace: [null, null], final: false, decks: [[], []], left: [{}, {}], spent: [[], []], places: [0, 0], right: [0, 0], asked: [0, 0], wins: [0, 0], pts: [0, 0], rounds, round: 0, turnNo: 0, first: 0, log: [], results: [] };
   S.decks = await ui.draft(); if (dead()) return null;
@@ -405,7 +409,7 @@ NS.tacticsRun = async function (ui, o) {
   }
 
   /* tung xu xem ai đi trước: màn hình cho một bạn chọn mặt xu rồi trả về đội đoán trúng; không có màn hình thì máy tự bốc */
-  const toss = async () => { const f = await call('toss', S); return f === 0 || f === 1 ? f : rnd() < 0.5 ? 0 : 1; };
+  const toss = async () => { const f = o.coin === false ? null : await call('toss', S); return f === 0 || f === 1 ? f : rnd() < 0.5 ? 0 : 1; };
 
   /* ---------- hiệp 5: cấm – chọn ---------- */
   async function finalDraft() {
@@ -415,15 +419,15 @@ NS.tacticsRun = async function (ui, o) {
       if (!list.includes(x)) throw new Error('Cấm chọn không hợp lệ: ' + x);
       return x;
     };
-    const unused = () => IDS.filter(id => !banned.includes(id) && !hands[0].includes(id) && !hands[1].includes(id));
+    const unused = () => pool.filter(id => !banned.includes(id) && !hands[0].includes(id) && !hands[1].includes(id));
     const take = async (t, kind) => { const x = await move(t, kind, unused()); if (x === null) return; hands[t].push(x); if (kind === 'replace') safe.push(x); await ev('draft', { t, kind, card: x }); };
     /* tung xu trước: bạn đoán đúng chọn trước, cấm trước và đi trước trên bàn ở hiệp này */
     const f = await toss(); if (dead()) return null;
-    for (const t of [f, 1 - f]) { const x = await move(t, 'first', IDS); if (dead()) return null; hands[t].push(x); await ev('draft', { t, kind: 'first', card: x }); }
+    for (const t of [f, 1 - f]) { const x = await move(t, 'first', pool); if (dead()) return null; hands[t].push(x); await ev('draft', { t, kind: 'first', card: x }); }
     for (let n = 0; n < 2; n++) {
       for (const t of [f, 1 - f]) {
         /* lần cấm đầu được cấm cả lá đối thủ đang cầm; lần hai chỉ cấm lá chưa ai chọn */
-        const list = n === 0 ? IDS.filter(id => !banned.includes(id) && !safe.includes(id) && (hands[1 - t].includes(id) || !hands[t].includes(id))) : unused();
+        const list = n === 0 ? pool.filter(id => !banned.includes(id) && !safe.includes(id) && (hands[1 - t].includes(id) || !hands[t].includes(id))) : unused();
         const x = await move(t, 'ban', list); if (dead()) return null;
         const owners = [1 - t, t].filter(p => hands[p].includes(x)); /* bạn bị cấm chọn thay trước */
         owners.forEach(p => hands[p].splice(hands[p].indexOf(x), 1)); banned.push(x); await ev('ban', { t, card: x, owners });
@@ -439,18 +443,18 @@ NS.tacticsRun = async function (ui, o) {
   S.first = await toss(); if (dead()) return null;
   for (S.round = 1; S.round <= rounds; S.round++) {
     S.board = newBoard(); S.traps = []; S.locks = []; S.forts = []; S.bans = []; S.boxes = []; S.boxBad = [false, false]; S.turns = [0, 0]; S.spent = [[], []]; S.turnNo = 0; S.places = [o.places || RULE.places, o.places || RULE.places];
-    if (S.round > 1 && S.round < 5) for (const p of [0, 1]) {
+    if (S.round > 1 && (S.round < 5 || !banPick)) for (const p of [0, 1]) {
       const change = await call('changeCards', p, S.round, S); if (dead()) return null;
       if (applyChange(S, p, S.round, change)) await ev('changed', { t: p });
     }
     let lead = null; /* hiệp 5: người thắng xu đi trước */
-    if (S.round === 5) {
+    if (S.round === 5 && banPick) {
       const d = await finalDraft(); if (dead() || !d) return null;
-      S.final = true; S.decks = d.hands; S.ace = d.ace; S.left = [{}, {}]; S.extra = [['mystery'], ['mystery']]; S.banned = d.banned; lead = d.first;
+      S.final = true; S.decks = d.hands; S.ace = d.ace; S.left = [{}, {}]; S.extra = boxes ? [['mystery'], ['mystery']] : [[], []]; S.banned = d.banned; lead = d.first;
     }
     let t = lead === null ? (S.first + S.round - 1) % 2 : lead, res = null;
     await call('roundStart', S.round, t, S); if (dead()) return null; await upd();
-    if (S.round === 4) {
+    if (S.round === 4 && boxes) {
       /* mỗi bạn đặt liền 2 ô "?" trước lượt đầu */
       for (const p of [t, 1 - t]) for (let k = 0; k < 2; k++) {
         const list = freeFor(S, p).filter(i => !isBox(S, i));
@@ -482,7 +486,7 @@ NS.tacticsRun = async function (ui, o) {
   let winner = points[0] > points[1] ? 0 : points[1] > points[0] ? 1 : -1, race = null;
   if (winner < 0 && ui.race) {
     race = [0, 0];
-    for (let k = 1; k <= RULE.raceN || race[0] === race[1]; k++) {
+    for (let k = 1; k <= raceN || race[0] === race[1]; k++) {
       const w = await ui.race(k, S, race.slice()); if (dead()) return null;
       if (w === 0 || w === 1) race[w]++;
       await ev('race', { k, w });
