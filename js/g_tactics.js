@@ -43,8 +43,69 @@ const EASY_OFF = ['seize', 'swap', 'move', 'counter'];
 const PRESETS = [
   { name: '🌱 Làm quen', text: '3 hiệp, nhiều thời gian, ít lá khó', set: { deck: 'open', rounds: 3, places: 10, roundMin: 6, normal: 25, hard: 35, choose: 20, react: 15, cards: T.IDS.filter(id => !EASY_OFF.includes(id)), boxes: true, banPick: true } },
   { name: '⚔️ Chuẩn', text: '3 hiệp, đủ 14 lá', set: { deck: 'open', rounds: 3, places: 10, roundMin: 4, normal: 15, hard: 20, choose: 15, react: 10, cards: T.IDS.slice(), boxes: true, banPick: true } },
-  { name: '👑 Cao thủ', text: '5 hiệp, bài úp, giờ gấp', set: { deck: 'numbered', peek: 1, rounds: 5, places: 10, roundMin: 4, normal: 10, hard: 15, choose: 10, react: 7, cards: T.IDS.slice(), boxes: true, banPick: true } }
+  { name: '👑 Cao thủ', gift: true, text: '5 hiệp, bài úp, giờ gấp', set: { deck: 'numbered', peek: 1, rounds: 5, places: 10, roundMin: 4, normal: 10, hard: 15, choose: 10, react: 7, cards: T.IDS.slice(), boxes: true, banPick: true } }
 ];
+
+/* ---------- thẻ "Lá bài" trong hộp cài đặt: xếp theo nhóm, lọc, viền màu theo mức câu hỏi, chạm để xem lá to ---------- */
+const LEVELS = [['hard', 'Câu khó'], ['normal', 'Câu thường'], ['none', 'Không cần câu hỏi']];
+const levelOf = id => (CARD[id].kind === 'react' ? 'none' : CARD[id].hard || id === 'mystery' ? 'hard' : 'normal'); /* Ô bí mật đặt vào ô "?" nên luôn hỏi câu khó */
+const levelName = id => LEVELS.find(l => l[0] === levelOf(id))[1];
+const boldText = s => s.split('**').map((x, i) => (i % 2 ? h('b', {}, x) : x));
+function cardPicker(opt, changed) {
+  const MIN = RULE.minPool;
+  opt.cards = (Array.isArray(opt.cards) ? T.IDS.filter(id => opt.cards.includes(id)) : T.IDS.slice());
+  if (opt.cards.length < MIN) opt.cards = T.IDS.slice();
+  let set = 'all', level = 'all';
+  const tiles = {}, count = h('small', { class: 'gcount' }), pop = h('div', { class: 'cpop', hidden: true });
+  const isOn = id => opt.cards.includes(id);
+  const close = () => { pop.hidden = true; pop.innerHTML = ''; };
+  const show = id => {
+    const gift = id === 'mystery', on = isOn(id), last = on && opt.cards.length <= MIN;
+    const act = h('button', { type: 'button', class: on ? 'red' : 'green', onclick: () => {
+      opt.cards = on ? opt.cards.filter(x => x !== id) : T.IDS.filter(x => x === id || isOn(x));
+      NS.sfx('flip'); close(); paint(); changed(); } }, on ? '✖ Bỏ lá này' : '✔ Chọn lá này');
+    act.disabled = last;
+    const note = gift ? (opt.boxes === false ? 'Đang tắt. Bật lại ở thẻ Trận đấu, mục Ô bí mật.' : 'Mỗi bạn được tặng ở hiệp 5 (khi có Cấm – chọn). Muốn tắt: thẻ Trận đấu, mục Ô bí mật.') : last ? 'Đang dùng. Phải giữ ít nhất ' + MIN + ' lá.' : on ? 'Đang được dùng trong trận.' : 'Đang tắt.';
+    pop.innerHTML = ''; pop.hidden = false;
+    pop.append(h('div', { class: 'cbig lv-' + levelOf(id), role: 'dialog', 'aria-label': CARD[id].name },
+      h('img', { src: A.cardURL(id), alt: '' }),
+      h('div', { class: 'cdesc' },
+        h('h3', {}, CARD[id].icon + ' ' + CARD[id].name),
+        h('div', { class: 'ctags' }, h('span', { class: 'ctag' }, levelName(id)), h('span', {}, gift ? '🎁 Lá tặng ở hiệp 5' : T.GROUPS.find(gr => gr.cards.includes(id)).name)),
+        h('p', {}, boldText(CARD[id].more)),
+        h('p', { class: 'cstate' }, note),
+        gift ? h('button', { type: 'button', onclick: close }, '◀ Đóng') : act)));
+  };
+  pop.addEventListener('click', e => { if (e.target === pop) close(); }); /* chạm ra ngoài lá to thì đóng */
+  const groups = T.GROUPS.map(gr => {
+    const list = gr.cards.map(id => (tiles[id] = h('button', { type: 'button', class: 'ctile lv-' + levelOf(id), 'aria-label': CARD[id].name, onclick: () => { NS.sfx('flip'); show(id); } }, h('img', { src: A.cardURL(id), alt: '' }), h('span', {}, CARD[id].name))));
+    return { ids: gr.cards, el: h('section', { class: 'cgroup' }, h('h4', {}, gr.name), h('div', {}, list)) };
+  });
+  const giftTile = h('button', { type: 'button', class: 'ctile lv-hard', 'aria-label': CARD.mystery.name, onclick: () => { NS.sfx('flip'); show('mystery'); } }, h('img', { src: A.cardURL('mystery'), alt: '' }), h('span', {}, CARD.mystery.name), h('em', {}, 'Tặng ở hiệp 5'));
+  const giftGroup = h('section', { class: 'cgroup' }, h('h4', {}, '🎁 Lá tặng'), h('div', {}, giftTile));
+  const inSet = id => set === 'all' || PRESETS[set].set.cards.includes(id);
+  const paint = () => {
+    T.IDS.forEach(id => { const x = tiles[id]; x.classList.toggle('off', !isOn(id)); x.setAttribute('aria-pressed', isOn(id)); x.hidden = !(inSet(id) && (level === 'all' || levelOf(id) === level)); });
+    groups.forEach(gr => { gr.el.hidden = gr.ids.every(id => tiles[id].hidden); });
+    giftTile.classList.toggle('off', opt.boxes === false);
+    giftGroup.hidden = !(set !== 'all' && PRESETS[set].gift && (level === 'all' || level === 'hard'));
+    count.textContent = 'Đang bật ' + opt.cards.length + '/' + T.IDS.length + ' lá';
+    rows.forEach(([chips, value]) => chips.forEach(([v, b]) => { b.classList.toggle('act', v === value()); b.setAttribute('aria-pressed', v === value()); }));
+  };
+  const rows = [];
+  const row = (label, choices, value, pick) => {
+    const chips = choices.map(([v, name, cls]) => [v, h('button', { type: 'button', class: cls || '', onclick: () => { pick(v); paint(); } }, name)]);
+    rows.push([chips, value]);
+    return h('div', { class: 'cfilter' }, h('b', {}, label), chips.map(c => c[1]));
+  };
+  const el = h('div', { class: 'cpicker' },
+    row('Bộ:', [['all', 'Tất cả']].concat(PRESETS.map((p, i) => [i, p.name + ' (' + p.set.cards.length + ')'])), () => set, v => { set = v; }),
+    row('Viền:', [['all', 'Tất cả']].concat(LEVELS.map(([v, name]) => [v, name, 'lv-' + v])), () => level, v => { level = v; }),
+    h('small', { class: 'chint' }, 'Chạm một lá để xem hiệu ứng và chọn hoặc bỏ lá.'),
+    groups.map(x => x.el), giftGroup, count, pop);
+  paint();
+  return el;
+}
 
 NS.games.push({
   id: 'tactics', name: 'Đại Chiến Vương Quyền', icon: '👑', guideNode: () => NS.tacticsGuide(),
@@ -81,7 +142,7 @@ NS.games.push({
     { type: 'note', label: 'Tick vào lúc nào thì máy nhắc bạn kia quay đi. Bỏ tick thì chơi luôn, đỡ mất thời gian.', show: o => o.seat === 'both' },
     ...AWAY.map(([key, label, auto, when]) => ({ key, label, type: 'toggle', auto, show: o => o.seat === 'both' && (!when || when(o)) })),
     { type: 'tab', label: '🃏 Lá bài' },
-    { key: 'cards', type: 'multi', label: 'Chạm để bật hoặc tắt lá được dùng trong trận (ít nhất 6 lá)', min: RULE.minPool, def: T.IDS.slice(), choices: T.IDS.map(id => [id, CARD[id].name, () => A.cardURL(id)]) }
+    { key: 'cards', type: 'custom', def: T.IDS.slice(), render: cardPicker }
   ],
   start(ctx) {
     const o = ctx.opt;

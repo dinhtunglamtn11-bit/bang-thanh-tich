@@ -68,7 +68,7 @@ function avatarBtn(i) {
 /* bảng thành tích đổi (cài đặt, đồng bộ) thì vẽ lại menu đang mở */
 NS.refreshGameMenu = () => { NS.refreshTeams(); if (root && root.querySelector('.gcards')) renderMenu(); };
 
-/* Hộp trước khi vào game. Mục tùy chọn: head, note, cards, select, toggle, number, text, multi (bật/tắt nhiều thứ), tab (bắt đầu một thẻ mới).
+/* Hộp trước khi vào game. Mục tùy chọn: head, note, cards, select, toggle, number, text, custom (render(opt, sync) tự vẽ), tab (bắt đầu một thẻ mới).
    toggle có auto(opt): chưa ai bấm thì tự theo lựa chọn khác. g.presets: các nút chọn nhanh. g.theme: kiểu hộp riêng */
 function startDialog(g) {
   const saved = NS.LS.get('pg-opt-' + g.id, {}), opt = {};
@@ -102,17 +102,7 @@ function startDialog(g) {
         const paint = () => btns.forEach((b, i) => { const on = o.choices[i][0] === opt[o.key]; b.classList.toggle('act', on); b.setAttribute('aria-pressed', on); });
         paint(); if (o.label) body.append(h('label', {}, o.label)); body.append(h('div', { class: 'gpick' }, btns));
       }
-      else if (o.type === 'multi') {
-        const all = o.choices.map(c => c[0]), min = o.min || 0, count = h('small', { class: 'gcount' });
-        opt[o.key] = (Array.isArray(opt[o.key]) ? opt[o.key] : o.def).filter(v => all.includes(v));
-        if (opt[o.key].length < min) opt[o.key] = o.def.slice();
-        const btns = o.choices.map(([v, name, pic]) => h('button', { type: 'button', onclick: () => {
-          const i = opt[o.key].indexOf(v);
-          if (i < 0) opt[o.key] = all.filter(x => x === v || opt[o.key].includes(x)); else if (opt[o.key].length > min) opt[o.key] = opt[o.key].filter(x => x !== v); else { NS.sfx('nope'); return; }
-          paint(); sync(); } }, pic ? h('img', { src: pic(), alt: '' }) : null, h('span', {}, name)));
-        const paint = () => { btns.forEach((b, i) => { const on = opt[o.key].includes(all[i]); b.classList.toggle('act', on); b.setAttribute('aria-pressed', on); }); count.textContent = 'Đang bật ' + opt[o.key].length + '/' + all.length; };
-        paint(); body.append(h('label', {}, o.label), h('div', { class: 'gmulti' }, btns), count);
-      }
+      else if (o.type === 'custom') body.append(o.render(opt, sync)); /* mục game tự vẽ */
       else if (o.type === 'select') { const el = select(o.choices, opt[o.key], v => { opt[o.key] = isNaN(+v) ? v : +v; }); sels[o.key] = el; body.append(h('label', {}, o.label), el); }
       else if (o.type === 'toggle') { const el = toggle(o.label, opt[o.key], v => { opt[o.key] = v; }); if (o.auto) autos.push([el.querySelector('input'), o]); body.append(el); }
       else if (o.type === 'number') {

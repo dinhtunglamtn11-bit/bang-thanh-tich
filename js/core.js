@@ -12,7 +12,7 @@ const LS = {
 };
 NS.LS = LS;
 NS.isSyncKey = k => SYNC_RE.test(k);
-NS.BUILD = '2026-12-27 · Đại Chiến Vương Quyền: màn cài đặt mới, chọn lúc quay đi, bật tắt lá bài';
+NS.BUILD = '2026-12-27 · Đại Chiến Vương Quyền: xem lá to, lọc lá, viền theo mức câu hỏi';
 
 /* ---------- RNG có seed ---------- */
 NS.mulberry = function (seed) {
